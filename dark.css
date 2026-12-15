@@ -1,0 +1,71 @@
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px;
+  background: var(--surface); color: var(--ink); font: 600 12px/1.3 "Malgun Gothic", system-ui, sans-serif;
+  white-space: nowrap; cursor: pointer;
+}
+.theme-toggle:hover, .theme-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-icon { font-size: 17px; line-height: 1; }
+.lobby-intro > .theme-toggle { margin-top: 18px; }
+.studio-header > .theme-toggle { margin-left: auto; }
+body[data-screen] > header .theme-toggle { margin-left: 0; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0a111b;
+  --surface: #111c29;
+  --panel: #182638;
+  --line: #304357;
+  --ink: #e2edf5;
+  --muted: #a1b4c4;
+  --accent: #83d3c4;
+  --accent-soft: #203c42;
+  --gold: #d4b477;
+  --shadow: 0 3px 14px #0005;
+}
+html[data-theme="dark"] #home-screen .home-brand,
+html[data-theme="dark"] #home-screen .home-brand span,
+html[data-theme="dark"] .home-eyebrow { color: var(--accent); }
+html[data-theme="dark"] .home-hero p, html[data-theme="dark"] .home-footer { color: var(--muted); }
+html[data-theme="dark"] .home-art::before {
+  border-color: var(--line); background: radial-gradient(circle, #203c42, transparent 70%);
+}
+html[data-theme="dark"] #home-screen .home-choices button:nth-child(2) {
+  background: var(--surface); border-color: var(--line); color: var(--ink);
+}
+html[data-theme="dark"] #home-screen .home-choices button:first-child,
+html[data-theme="dark"] .primary { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+html[data-theme="dark"] .studio-header nav button[aria-pressed="true"] { border-color: var(--accent); }
+html[data-theme="dark"] .deck-panel, html[data-theme="dark"] .library { scrollbar-color: var(--line) transparent; }
+html[data-theme="dark"] #validation:not(.valid), html[data-theme="dark"] .manual-badge { color: #e5b581; }
+html[data-theme="dark"] #toast { background: var(--accent); color: var(--paper); }
+html[data-theme="dark"] .lobby-die, html[data-theme="dark"] .dice-player:last-child .lobby-die {
+  background: linear-gradient(135deg, #29445a, #1b3440);
+  box-shadow: inset 0 2px 1px #ffffff22, 0 6px 0 #10212d, 0 12px 20px #0005;
+}
+html[data-theme="dark"] .die-pip, html[data-theme="dark"] .die-placeholder { color: var(--accent); }
+html[data-theme="dark"] .lobby .lobby-primary:hover:enabled,
+html[data-theme="dark"] .online-panel > button:hover:enabled,
+html[data-theme="dark"] .online-entry button:hover:enabled,
+html[data-theme="dark"] .online-room-controls button:hover:enabled,
+html[data-theme="dark"] .next-phase:hover:enabled,
+html[data-theme="dark"] .main-effect-button:hover:enabled { background: #a4e3d7; border-color: #a4e3d7; color: var(--paper); }
+html[data-theme="dark"] .lobby .lobby-primary:disabled:not(.lobby-start) { color: var(--muted); }
+html[data-theme="dark"] .table { background: linear-gradient(125deg, #142232, #172536); }
+html[data-theme="dark"] .zone { background: #111c2980; }
+html[data-theme="dark"] .field { background: #203c4260; }
+html[data-theme="dark"] .niji-slot {
+  background: linear-gradient(to bottom, var(--surface), color-mix(in srgb, var(--color), var(--surface) 78%));
+}
+html[data-theme="dark"] .deck { background: repeating-linear-gradient(45deg, #28464c 0 2px, #1a313b 2px 7px); }
+html[data-theme="dark"] .bp01-support-note { background: #392d1c; color: #f0d39e; border-color: #80643d; }
+html[data-theme="dark"] .attack-context strong,
+html[data-theme="dark"] .decision-dock-text strong { color: var(--ink); }
+html[data-theme="dark"] .battle-tie, html[data-theme="dark"] .attack-context small { color: var(--gold); }
+html[data-theme="dark"] .effect-choice.selected:after { background: var(--accent); color: var(--paper); }
+html[data-theme="dark"] .online-match .online-clock.urgent { color: #ffaaaa; border-color: #c36c6c; }
+@media (max-width: 760px) {
+  body[data-screen] > header .theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body[data-screen] > header .theme-toggle { padding: 4px 7px; }
+}

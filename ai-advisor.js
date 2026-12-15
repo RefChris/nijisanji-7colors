@@ -1,42 +1,65 @@
 // Explanations use the same visible observation as the recommendation.
-function explainRecommendation(kind,s,selected=[]){
-  const cards=selected.map(x=>x.card).filter(Boolean),source=cards[0],costs=selected.filter(x=>x.role==='cost').length;
-  const missing=[...'ROYGBIV'].filter(c=>!(s.captured||[]).includes(c));
+function explainRecommendation(kind,s,selected=[],context={}){
+  const cards=selected.map(x=>x.card).filter(Boolean),source=cards[0];
+  const name=c=>c?.displayName||c?.name||'선택 카드';
   const colors={R:'빨강',O:'주황',Y:'노랑',G:'초록',B:'파랑',I:'남색',V:'보라'};
-  const useful=(source?.colors||[]).filter(c=>missing.includes(c));
-  const name=source?.displayName||source?.name||'선택 카드';
-  const out=[];
-  if(kind==='play'||kind==='activate'){
-    out.push(name+'의 현재 사용 조건을 확인한 행동입니다.');
-    if(kind==='play')out.push('비용 '+costs+'장 · 현재 필드 '+(s.units?.length||0)+'/5장입니다.');
-    if(useful.length)out.push('아직 확보하지 못한 '+useful.map(c=>colors[c]).join('·')+' 컬러를 노릴 수 있습니다.');
-    else if(kind==='play')out.push('새 컬러 확보보다 현재 전개와 효과의 가치를 우선한 선택입니다.');
-    if(source?.effect)out.push('카드 효과 확인 · '+source.effect.replace(/\s+/g,' ').slice(0,140)+(source.effect.length>140?'…':''));
-  }else if(kind==='attack'||kind==='battle'){
-    const target=cards[1];if(target&&Number.isFinite(source?.power)&&Number.isFinite(target.power))
-      out.push('현재 파워 '+source.power.toLocaleString('ko-KR')+' 대 '+target.power.toLocaleString('ko-KR')+' · '+
-        (source.power>=target.power?'현재 수치상 방어 유닛을 로그로 보낼 수 있습니다.':'현재 수치상 공격 유닛이 불리합니다.'));
-    out.push('배틀 결과는 이후 수비 반응이나 효과로 달라질 수 있습니다.');
-  }else if(kind==='call'||kind==='color'){
-    if(useful.length)out.push(name+'의 '+useful.map(c=>colors[c]).join('·')+' 컬러가 남은 목표와 겹칩니다.');
-    out.push('공개 컬러와 남은 색을 기준으로 판단합니다. 뒷면 카드의 정체는 알 수 없습니다.');
-  }else if(kind==='payment'||kind==='payment-cancel'){
-    out.push(costs?'추천 비용 '+costs+'장은 현재 전개에 필요한 자원을 남기도록 평가했습니다.':'현재 비용과 전개 이득을 함께 평가했습니다.');
-    out.push('비용으로 보낸 카드의 필드 가치와 손패 자원도 함께 고려하세요.');
-  }else if(kind==='effect'){
-    out.push('현재 공개된 효과 대상 '+cards.length+'장을 효과 조건과 판면 가치로 평가했습니다.');
-    out.push('효과를 확정하기 전 대상과 순서를 직접 확인하세요.');
-  }else if(kind==='reaction'){
-    out.push('수비에 쓸 카드의 가치와 상대 행동을 막는 이득을 비교한 판단입니다.');
-    out.push('수비 카드를 사용하면 이후 방어에 남길 자원이 줄 수 있습니다.');
-  }else if(kind==='set'){
-    out.push('손패에서 '+name+'을 세트해 다음 스타트의 손패 보충 여유를 만듭니다.');
-    out.push(s.set?'기존 세트는 교체되므로 그 카드의 가치를 함께 확인하세요.':'세트한 카드는 당장 손패에서 사용할 수 없습니다.');
-  }else if(kind==='advance'){
-    out.push('현재 단계에서 AI가 추천하는 추가 행동이 없어 다음 단계로 진행합니다.');
-    out.push('손패와 필드 자원을 다음 페이즈에 남길 수 있습니다.');
+  const missing=(source?.colors||[]).filter(c=>!(s.captured||[]).includes(c)&&!(s.units||[]).some(u=>u.colors?.includes(c)));
+  const colorText=missing.map(c=>colors[c]).filter(Boolean).join('·');
+  const blocker=c=>c?.effectSupport==='blocker'||[2,102,203,302].includes(c?.id);
+  const priorityReason=(preferred,alternative)=>{
+    if(!preferred)return '';
+    if(blocker(preferred)&&!blocker(alternative))return '블로커를 남기면 상대의 컬러 압박에 대응할 수 있습니다.';
+    const uncovered=(preferred.colors||[]).filter(c=>!(s.captured||[]).includes(c)&&!(s.units||[]).some(u=>u.colors?.includes(c))&&!(alternative?.colors||[]).includes(c));
+    if(uncovered.length)return colors[uncovered[0]]+' 컬러를 노릴 별도 경로를 보존할 수 있습니다.';
+    if(preferred.type==='라이버'&&alternative?.type==='라이버'&&preferred.power>alternative.power)
+      return '더 높은 파워를 다음 턴 배틀 압박에 활용할 수 있습니다.';
+    return '';
+  };
+  if(kind==='play'){
+    const a=context.strategy?.mainAnalysis?.(s,source?.token);
+    if(a?.followName&&a.followGain>(a.otherFollowGain||0)+.1)
+      return [name(source)+'을 먼저 내면 '+a.followName+'까지 이어지는 전개 이득이 더 커집니다.'];
+    if(colorText)return [name(source)+'을 남겨 전개하면 아직 확보하지 못한 '+colorText+' 컬러를 노릴 경로가 늘어납니다.'];
+    if(a)return [(a.otherName?a.otherName+'을 내는 선택보다 ':'')+'비용 소모와 후속 전개를 함께 고려했을 때 '+name(source)+'의 전개 가치가 높습니다.'];
   }
-  return out;
+  if(kind==='set'&&source){
+    const priority=context.strategy?.cardPriority;
+    const alternatives=(s.hand||[]).filter(c=>c.token!==source.token);
+    const other=priority?alternatives.sort((a,b)=>s.set?priority(a,s)-priority(b,s):priority(b,s)-priority(a,s))[0]:null;
+    if(s.set){
+      const reason=priorityReason(other,source);
+      return [reason||name(source)+'의 활용 가치가 남길 손패보다 낮아, 손패 선택지를 넓히는 쪽이 유리합니다.'];
+    }
+    if(colorText)return [name(source)+'의 '+colorText+' 컬러를 나중에 노릴 수 있도록 보존하면 전개 선택지가 넓어집니다.'];
+    return [priorityReason(source,other)||name(source)+'의 활용 가치가 다른 손패보다 높아, 비용으로 소모할 가능성을 줄이는 편이 유리합니다.'];
+  }
+  if(kind==='attack'&&cards[1])
+    return ['상대 '+name(cards[1])+'의 전개 가치를 줄이는 이득을 우선해 '+name(source)+'의 공격을 선택했습니다.'];
+  if(kind==='battle'&&source&&cards[1])
+    return [source.power>=cards[1].power?'상대 '+name(cards[1])+'의 전개 가치를 줄이면서 내 공격 유닛을 보존할 수 있습니다.':'이 교환은 내 공격 유닛의 가치를 잃을 위험이 커 재검토할 필요가 있습니다.'];
+  if((kind==='call'||kind==='color')&&source){
+    const chance=context.strategy?.call?.(s,source).probability;
+    if(chance===1)return ['공개된 일치 컬러를 노리면 불확실성을 줄이면서 승리에 한 걸음 더 가까워질 수 있습니다.'];
+    if(chance>0)return [name(source)+'은 남은 색과 겹칠 가능성이 있어, 지금 승리 목표를 앞당길 기회를 잡는 편이 유리합니다.'];
+    return [];
+  }
+  if(kind==='payment'&&cards.length)
+    return ['추천 비용을 지불하면 다음 전개에 쓸 가치가 높은 자원을 더 많이 남길 수 있습니다.'];
+  if(kind==='payment-cancel')
+    return ['현재 전개에 자원을 소모해 얻는 이득이 부족해, 손패와 필드의 선택지를 보존하는 편이 유리합니다.'];
+  if(kind==='effect'&&source){
+    if(['discard','costRest','sacrifice','replace'].includes(context.choiceKind))
+      return [name(source)+'의 현재 활용 가치가 상대적으로 낮아, 다음 전개에 필요한 자원을 남길 수 있습니다.'];
+    if(['reveal','bottom','top','cycle'].includes(context.choiceKind))return [];
+    return [name(source)+'의 판면 기여도가 높아 이번 효과로 얻는 이득을 크게 만들 수 있습니다.'];
+  }
+  if(kind==='reaction')
+    return [source?'상대 행동을 막아 줄이는 손실이 '+name(source)+'을 수비에 쓰는 기회비용보다 크다고 판단했습니다.':'지금 막는 이득보다 수비 자원을 남겨 다음 공격에 대비하는 가치가 높습니다.'];
+  if(kind==='advance'&&context.phase===1)
+    return ['추가 전개로 얻는 이득이 자원 소모를 상쇄하지 못해, 손패를 남기는 편이 유리합니다.'];
+  if(kind==='advance'&&context.phase===2)
+    return ['추가 공격의 기대 이득이 낮아, 남은 유닛을 다음 턴 수비에 활용하는 편이 유리합니다.'];
+  return [];
 }
 
 // Advice is read-only. It uses the same search as the opponent AI and never resolves a move.
@@ -49,7 +72,7 @@ function createAIAdvisor({boards,match,effects,actions,strategy,info}){
   // Only the advised owner's hand/set is read; enemy hidden cards are absent.
   function observe(owner){const b=boards.get(owner),e=boards.get(other(owner));return {channel:read(b.channel),turn:b.turn(),canSet:b.canSet?.()??true,hand:[...b.hand.children].map(read),set:b.set.querySelector('img')?read(b.set.querySelector('img')):null,units:[...b.field.children].map(read),enemyUnits:[...e.field.children].map(read),stage:b.stage.querySelector('img')?read(b.stage.querySelector('img')):null,log:[...b.log.children].map(read),deckCount:b.deckCount(),captured:e.colors.filter(c=>c.parentElement!==e.colorLine).map(c=>c.dataset.color),ownCaptured:b.colors.filter(c=>c.parentElement!==b.colorLine).map(c=>c.dataset.color),colors:[...e.colorLine.children].filter(c=>e.colors.includes(c)).map(read)}}
   function idle(title,detail=''){const key='wait:'+title+detail;if(lastKey!==key){lastKey=key;lastPlan={kind:'wait',title,detail,refs:[]}}return lastPlan}
-  function recommend(){
+  function recommend({feedback=false}={}){
     const state=match.state(),choice=effects.getChoice(),d=actions.getDecision();
     const owner=choice?.owner||d?.owner||state.active;
     if(state.scene==='lobby')return idle('대전을 시작하면 추천합니다.','AI 도움을 켜면 현재 상황에 맞는 다음 행동을 보여줍니다.');
@@ -59,7 +82,7 @@ function createAIAdvisor({boards,match,effects,actions,strategy,info}){
     if(effects.blocked()&&!choice&&!d)return idle('카드 효과를 처리하는 중','처리가 끝나면 추천을 갱신합니다.');
     const b=boards.get(owner),enemy=boards.get(other(owner)),s=observe(owner),payment=b.getPayment?.();
     const mainFlags={channel:effects.canActivateMain(owner,b.channel),stage:s.stage&&effects.canActivateMain(owner,b.stage.querySelector('img'))};
-    const key=JSON.stringify({state,owner,s,phase:b.phase(),mainFlags,choice:choice&&[token(choice),choice.cards.map(read)],decision:d&&[token(d),d.kind,read(d.unit),d.target&&read(d.target),d.targets?.map(read),d.options?.map(o=>[o.kind,read(o.card)])],payment:payment&&[read(payment.card),payment.selected.map(read)]});
+    const key=JSON.stringify({feedback,state,owner,s,phase:b.phase(),mainFlags,choice:choice&&[token(choice),choice.cards.map(read)],decision:d&&[token(d),d.kind,read(d.unit),d.target&&read(d.target),d.targets?.map(read),d.options?.map(o=>[o.kind,read(o.card)])],payment:payment&&[read(payment.card),payment.selected.map(read)]});
     if(key===lastKey)return lastPlan;
     const refs=[],add=(node,role='target')=>{if(node)refs.push({node,role})};
     const find=(list,id)=>[...list].find(c=>token(c)===id);
@@ -92,7 +115,11 @@ function createAIAdvisor({boards,match,effects,actions,strategy,info}){
       else{const unit=find(b.field.children,move.unit);add(unit);if(move.kind==='battle'){const target=find(enemy.field.children,move.target);add(target);result=plan('attack','레스트 유닛과 배틀',`${desc(unit)}를 누른 뒤 ${desc(target)}를 누르세요.`,[`${effects.power(unit).toLocaleString()} 대 ${effects.power(target).toLocaleString()} · 동률이면 방어자만 로그`])}else{const targetText=adviseColor(unit,[...enemy.colorLine.children].filter(c=>enemy.colors.includes(c)));result=plan('call','컬러 콜',`${desc(unit)}를 누르고 아래 「컬러 콜」을 누르세요.`,[targetText,chance(unit)])}}
     }else if(b.phase()===3){const chosen=s.canSet===false?null:strategy.set?strategy.set(s):!s.set&&s.hand.length?[...s.hand].sort((a,c)=>strategy.cardPriority(c,s)-strategy.cardPriority(a,s))[0].token:null;if(chosen){const source=find(b.hand.children,chosen);add(source);result=plan('set',s.set?'세트 교체로 다음 드로우 준비':'손패 1장 세트',`${desc(source)}를 세트 칸으로 드래그하세요.`)}else result=plan('advance','다음 페이즈로 이동','「다음 페이즈」 버튼을 누르세요.');}
     else result=plan('advance',b.phase()===4?'턴 종료':'다음 페이즈로 이동','「다음 턴 시작」 또는 「다음 페이즈」 버튼을 누르세요.');
-    result.feedback=explainRecommendation(result.kind,s,refs.map(r=>({role:r.role,card:read(r.node)})));
+    if(feedback){
+      const selected=refs.map(r=>({role:r.role,card:read(r.node)}));
+      if(result.kind==='color'&&d?.unit)selected.unshift({role:'unit',card:read(d.unit)});
+      result.feedback=explainRecommendation(result.kind,s,selected,{strategy,choiceKind:choice?.kind,phase:b.phase()});
+    }
     lastKey=key;lastPlan=result;return result;
   }
   return {recommend};
@@ -106,11 +133,11 @@ function mountAIAdvisor({document,advisor,effects,actions}){
   function setFeedbackEnabled(value){feedbackEnabled=!!value;previous=null;render()}
   function content(root,p,inline=false){root.replaceChildren();if(inline){const button=document.createElement('button');button.type='button';button.className='ai-advice-inline-toggle';button.textContent='AI 도움 ON';button.setAttribute('aria-pressed','true');button.onclick=()=>setEnabled(false);root.append(button)}const title=document.createElement('strong');title.textContent=p.title;const detail=document.createElement('p');detail.textContent=p.detail;root.append(title,detail);if(p.items?.length){const list=document.createElement('ul');for(const text of p.items){const li=document.createElement('li');li.textContent=text;list.append(li)}root.append(list)}
     const more=document.createElement('button');more.type='button';more.className='ai-feedback-toggle';more.textContent='심화 피드백 '+(feedbackEnabled?'ON':'OFF');more.setAttribute('aria-pressed',String(feedbackEnabled));more.onclick=()=>setFeedbackEnabled(!feedbackEnabled);root.append(more);
-    if(feedbackEnabled){const list=document.createElement('ul');for(const text of p.feedback?.length?p.feedback:['현재 선택 가능한 행동이 정해지면 자세한 근거를 표시합니다.']){const li=document.createElement('li');li.textContent=text;list.append(li)}root.append(list)}
+    if(feedbackEnabled&&p.feedback?.length){const list=document.createElement('ul');for(const text of p.feedback){const li=document.createElement('li');li.textContent=text;list.append(li)}root.append(list)}
     const note=document.createElement('small');note.textContent='현재 AI 기준 추천 · 직접 선택해 진행하세요.';root.append(note)}
   function render(){
     if(!enabled){clear();for(const dialog of document.querySelectorAll('dialog[open]')){if(dialog.id!=='effect-dialog'&&dialog.id!=='action-dialog'&&!dialog.querySelector('[data-ui="paymentCards"]'))continue;let box=dialog.querySelector('.ai-advice-inline');if(!box){box=document.createElement('section');box.className='ai-advice-inline';dialog.prepend(box)}if(!box.adviceOff){box.replaceChildren();const button=document.createElement('button');button.type='button';button.textContent='AI 도움 OFF';button.setAttribute('aria-pressed','false');button.onclick=()=>setEnabled(true);box.append(button);box.adviceOff=true;box.advicePlan=null}}return}
-    const p=advisor.recommend(),dialogs=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id==='effect-dialog'||d.id==='action-dialog'||d.querySelector('[data-ui="paymentCards"]'));
+    const p=advisor.recommend({feedback:feedbackEnabled}),dialogs=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id==='effect-dialog'||d.id==='action-dialog'||d.querySelector('[data-ui="paymentCards"]'));
     if(p!==previous){clear();content(panel,p);previous=p;for(const {node,role} of p.refs||[]){node.classList.add(role==='cost'?'ai-advice-cost':'ai-advice-target');marked.push(node)}}
     for(const dialog of dialogs){let box=dialog.querySelector('.ai-advice-inline');if(!box){box=document.createElement('section');box.className='ai-advice-inline';box.setAttribute('aria-label','AI 추천');dialog.prepend(box)}if(box.advicePlan!==p||box.adviceFeedback!==feedbackEnabled){content(box,p,true);box.adviceOff=false;box.advicePlan=p;box.adviceFeedback=feedbackEnabled}
       const choice=effects.getChoice(),decision=actions.getDecision();

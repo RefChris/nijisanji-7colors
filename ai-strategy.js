@@ -102,10 +102,18 @@
     }
     return result.sort((a,b)=>b.gain-a.gain).slice(0,10);
   }
+  function rankedMain(s){
+    return plays(s).map(move=>{const follow=plays(move.next)[0];return {...move,score:move.gain+Math.max(0,follow?.gain||0)*.85,followGain:follow?.gain||0,followName:follow?.gain>0?[...move.next.hand,...(move.next.set?[move.next.set]:[])].find(c=>c.token===follow.card)?.name:null}});
+  }
   function main(s){
-    const options=plays(s);let best=null;
-    for(const move of options){const follow=plays(move.next)[0];const total=move.gain+Math.max(0,follow?.gain||0)*.85;if(!best||total>best.score)best={...move,score:total}}
+    const best=rankedMain(s).reduce((a,b)=>!a||b.score>a.score?b:a,null);
     return best&&best.score>.1?{card:best.card,costs:best.costs}:null;
+  }
+  function mainAnalysis(s,token){
+    const ranked=rankedMain(s),chosen=ranked.filter(m=>m.card===token).reduce((a,b)=>!a||b.score>a.score?b:a,null);
+    const other=ranked.filter(m=>m.card!==token).reduce((a,b)=>!a||b.score>a.score?b:a,null);
+    if(!chosen)return null;
+    return {score:chosen.score,gain:chosen.gain,followGain:chosen.followGain,followName:chosen.followName,otherName:other?[...s.hand,...(s.set?[s.set]:[])].find(c=>c.token===other.card)?.name:null,otherScore:other?.score,otherFollowGain:other?.followGain};
   }
   function action(s){
     let best={kind:'pass',score:.05};const k=kuzuha(s),urgency=8+s.captured.length*1.6+(k?tuning.callBoost:0);
@@ -157,7 +165,7 @@
     if(tuning.cycle&&kuzuha(s)&&s.hand.length>=5&&s.units.length&&s.units.every(c=>call(s,c).probability===0)&&!s.enemyUnits.some(e=>e.rested&&s.units.some(c=>c.power>=e.power)))return [...s.hand].sort((a,b)=>cardPriority(a,s)-cardPriority(b,s))[0].token;
     return null;
   }
-  const api={main,action,call,reaction,effect,cardPriority,set,payment:(s,token)=>plays(s,token)[0]?.costs||null};
+  const api={main,mainAnalysis,action,call,reaction,effect,cardPriority,set,payment:(s,token)=>plays(s,token)[0]?.costs||null};
   return api;
   }
   const api=createStrategy({"callBoost":-1,"battleScale":1.5,"coverage":1,"logValue":0.5,"reviveValue":-1,"stageValue":1,"fieldCost":-1,"debuffCare":4,"spValue":-1,"cycle":true});api.create=createStrategy;

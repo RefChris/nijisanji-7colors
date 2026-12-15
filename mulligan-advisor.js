@@ -48,6 +48,17 @@
     }
     const redraw = average === null ? !current.early : current.score < average - 1;
     const title = used ? '멀리건 사용 완료' : redraw ? '멀리건 추천' : '멀리건 비추천';
+    const feedback = used ? '' : redraw
+      ? !current.early
+        ? '첫 전개가 늦어져 상대가 먼저 컬러를 노릴 위험이 큽니다. 새 패에서 초반 라이버를 찾는 편이 유리합니다.'
+        : current.costly >= 2
+          ? '고레벨 카드에 패가 몰려 초반 전개 뒤 후속 행동이 끊길 위험이 큽니다. 새 패에서 전개 순서를 다시 잡는 편이 유리합니다.'
+          : '현재 패의 전개와 컬러 선택지가 제한적이어서, 새 패로 초반 압박 경로를 넓힐 기대가 더 큽니다.'
+      : current.early
+        ? current.colors >= 2
+          ? '초반부터 여러 컬러를 노릴 전개 경로가 있어, 현재 패의 압박 선택지를 유지하는 편이 유리합니다.'
+          : '초반 전개를 시작할 카드가 확보돼 있어, 새 패에서 그 흐름을 잃을 위험을 감수할 이유가 적습니다.'
+        : '현재 패의 중후반 전개 가치가 새 패의 기대보다 높게 평가돼, 교체로 그 가치를 잃을 위험을 감수할 이유가 적습니다.';
     const reasons = [
       current.early ? '초반 전개 가능한 Lv.0~1 라이버 ' + current.early + '장' : '초반 전개 가능한 Lv.0~1 라이버가 없습니다.',
       '초반 라이버 컬러 ' + current.colors + '종 · 고레벨 카드 ' + current.costly + '장'
@@ -65,7 +76,7 @@
       if (n > 2) note += ' · 같은 카드가 많음';
       return { id: c.id, name: c.displayName || c.name, note };
     });
-    return { title, reasons, details, redraw, current, average };
+    return { title, reasons, details, redraw, current, average, feedback };
   }
   function render(document, options) {
     const section = document.createElement('section');
@@ -98,11 +109,8 @@
       if (feedback) {
         const explanation = document.createElement('p');
         explanation.className = 'mulligan-feedback-detail';
-        explanation.textContent = result.average === null
-          ? '덱 목록이 없어 초반 전개 가능한 라이버의 유무를 기준으로 판단했습니다.'
-          : '현재 패 ' + result.current.score.toFixed(1) + '점, 새 패 평균 ' + result.average.toFixed(1) +
-            '점입니다. 덱에서 600번 표본을 뽑아 초반 전개, 컬러, 비용과 중복을 평가했습니다. 평균보다 1점 넘게 낮으면 멀리건을 추천합니다. 이 점수는 승률이 아닙니다.';
-        section.append(explanation);
+        explanation.textContent = result.feedback;
+        if (result.feedback) section.append(explanation);
       }
     }
     draw(!!options.enabled, !!options.feedbackEnabled); return section;

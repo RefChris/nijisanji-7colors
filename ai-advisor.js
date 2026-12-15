@@ -1,3 +1,44 @@
+// Explanations use the same visible observation as the recommendation.
+function explainRecommendation(kind,s,selected=[]){
+  const cards=selected.map(x=>x.card).filter(Boolean),source=cards[0],costs=selected.filter(x=>x.role==='cost').length;
+  const missing=[...'ROYGBIV'].filter(c=>!(s.captured||[]).includes(c));
+  const colors={R:'빨강',O:'주황',Y:'노랑',G:'초록',B:'파랑',I:'남색',V:'보라'};
+  const useful=(source?.colors||[]).filter(c=>missing.includes(c));
+  const name=source?.displayName||source?.name||'선택 카드';
+  const out=[];
+  if(kind==='play'||kind==='activate'){
+    out.push(name+'의 현재 사용 조건을 확인한 행동입니다.');
+    if(kind==='play')out.push('비용 '+costs+'장 · 현재 필드 '+(s.units?.length||0)+'/5장입니다.');
+    if(useful.length)out.push('아직 확보하지 못한 '+useful.map(c=>colors[c]).join('·')+' 컬러를 노릴 수 있습니다.');
+    else if(kind==='play')out.push('새 컬러 확보보다 현재 전개와 효과의 가치를 우선한 선택입니다.');
+    if(source?.effect)out.push('카드 효과 확인 · '+source.effect.replace(/\s+/g,' ').slice(0,140)+(source.effect.length>140?'…':''));
+  }else if(kind==='attack'||kind==='battle'){
+    const target=cards[1];if(target&&Number.isFinite(source?.power)&&Number.isFinite(target.power))
+      out.push('현재 파워 '+source.power.toLocaleString('ko-KR')+' 대 '+target.power.toLocaleString('ko-KR')+' · '+
+        (source.power>=target.power?'현재 수치상 방어 유닛을 로그로 보낼 수 있습니다.':'현재 수치상 공격 유닛이 불리합니다.'));
+    out.push('배틀 결과는 이후 수비 반응이나 효과로 달라질 수 있습니다.');
+  }else if(kind==='call'||kind==='color'){
+    if(useful.length)out.push(name+'의 '+useful.map(c=>colors[c]).join('·')+' 컬러가 남은 목표와 겹칩니다.');
+    out.push('공개 컬러와 남은 색을 기준으로 판단합니다. 뒷면 카드의 정체는 알 수 없습니다.');
+  }else if(kind==='payment'||kind==='payment-cancel'){
+    out.push(costs?'추천 비용 '+costs+'장은 현재 전개에 필요한 자원을 남기도록 평가했습니다.':'현재 비용과 전개 이득을 함께 평가했습니다.');
+    out.push('비용으로 보낸 카드의 필드 가치와 손패 자원도 함께 고려하세요.');
+  }else if(kind==='effect'){
+    out.push('현재 공개된 효과 대상 '+cards.length+'장을 효과 조건과 판면 가치로 평가했습니다.');
+    out.push('효과를 확정하기 전 대상과 순서를 직접 확인하세요.');
+  }else if(kind==='reaction'){
+    out.push('수비에 쓸 카드의 가치와 상대 행동을 막는 이득을 비교한 판단입니다.');
+    out.push('수비 카드를 사용하면 이후 방어에 남길 자원이 줄 수 있습니다.');
+  }else if(kind==='set'){
+    out.push('손패에서 '+name+'을 세트해 다음 스타트의 손패 보충 여유를 만듭니다.');
+    out.push(s.set?'기존 세트는 교체되므로 그 카드의 가치를 함께 확인하세요.':'세트한 카드는 당장 손패에서 사용할 수 없습니다.');
+  }else if(kind==='advance'){
+    out.push('현재 단계에서 AI가 추천하는 추가 행동이 없어 다음 단계로 진행합니다.');
+    out.push('손패와 필드 자원을 다음 페이즈에 남길 수 있습니다.');
+  }
+  return out;
+}
+
 // Advice is read-only. It uses the same search as the opponent AI and never resolves a move.
 function createAIAdvisor({boards,match,effects,actions,strategy,info}){
   const tokens=new WeakMap();let serial=0,lastKey='',lastPlan=null;
@@ -12,7 +53,7 @@ function createAIAdvisor({boards,match,effects,actions,strategy,info}){
     const state=match.state(),choice=effects.getChoice(),d=actions.getDecision();
     const owner=choice?.owner||d?.owner||state.active;
     if(state.scene==='lobby')return idle('대전을 시작하면 추천합니다.','AI 도움을 켜면 현재 상황에 맞는 다음 행동을 보여줍니다.');
-    if(state.opening)return idle('시작 패를 확인하세요.','멀리건은 대전 시작 전 1회 사용할 수 있습니다.');
+    if(state.opening)return idle('시작 패를 확인하세요.','시작 패 창에서 AI 도움을 켜면 멀리건 추천을 확인할 수 있습니다. 멀리건은 1회 사용 가능합니다.');
     if(state.winner||state.ending)return idle(state.winner?'대전이 종료되었습니다.':'승패 판정을 처리하고 있습니다.');
     if(state.enabled&&owner!=='player')return idle('상대 턴을 기다리는 중','내 행동이나 수비 선택이 가능해지면 추천을 갱신합니다.');
     if(effects.blocked()&&!choice&&!d)return idle('카드 효과를 처리하는 중','처리가 끝나면 추천을 갱신합니다.');
@@ -51,22 +92,27 @@ function createAIAdvisor({boards,match,effects,actions,strategy,info}){
       else{const unit=find(b.field.children,move.unit);add(unit);if(move.kind==='battle'){const target=find(enemy.field.children,move.target);add(target);result=plan('attack','레스트 유닛과 배틀',`${desc(unit)}를 누른 뒤 ${desc(target)}를 누르세요.`,[`${effects.power(unit).toLocaleString()} 대 ${effects.power(target).toLocaleString()} · 동률이면 방어자만 로그`])}else{const targetText=adviseColor(unit,[...enemy.colorLine.children].filter(c=>enemy.colors.includes(c)));result=plan('call','컬러 콜',`${desc(unit)}를 누르고 아래 「컬러 콜」을 누르세요.`,[targetText,chance(unit)])}}
     }else if(b.phase()===3){const chosen=s.canSet===false?null:strategy.set?strategy.set(s):!s.set&&s.hand.length?[...s.hand].sort((a,c)=>strategy.cardPriority(c,s)-strategy.cardPriority(a,s))[0].token:null;if(chosen){const source=find(b.hand.children,chosen);add(source);result=plan('set',s.set?'세트 교체로 다음 드로우 준비':'손패 1장 세트',`${desc(source)}를 세트 칸으로 드래그하세요.`)}else result=plan('advance','다음 페이즈로 이동','「다음 페이즈」 버튼을 누르세요.');}
     else result=plan('advance',b.phase()===4?'턴 종료':'다음 페이즈로 이동','「다음 턴 시작」 또는 「다음 페이즈」 버튼을 누르세요.');
+    result.feedback=explainRecommendation(result.kind,s,refs.map(r=>({role:r.role,card:read(r.node)})));
     lastKey=key;lastPlan=result;return result;
   }
   return {recommend};
 }
 
 function mountAIAdvisor({document,advisor,effects,actions}){
-  const toggle=document.querySelector('#ai-help'),panel=document.querySelector('#ai-advice');let enabled=false,previous=null,marked=[];
+  const toggle=document.querySelector('#ai-help'),panel=document.querySelector('#ai-advice');let enabled=false,feedbackEnabled=false,previous=null,marked=[];
   const label=()=>`AI 도움 ${enabled?'ON':'OFF'}`;
   function clear(){for(const n of marked)n.classList.remove('ai-advice-target','ai-advice-cost');marked=[]}
   function setEnabled(value){enabled=value;toggle.textContent=label();toggle.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;previous=null;render()}
-  function content(root,p,inline=false){root.replaceChildren();if(inline){const button=document.createElement('button');button.type='button';button.className='ai-advice-inline-toggle';button.textContent='AI 도움 ON';button.setAttribute('aria-pressed','true');button.onclick=()=>setEnabled(false);root.append(button)}const title=document.createElement('strong');title.textContent=p.title;const detail=document.createElement('p');detail.textContent=p.detail;root.append(title,detail);if(p.items?.length){const list=document.createElement('ul');for(const text of p.items){const li=document.createElement('li');li.textContent=text;list.append(li)}root.append(list)}const note=document.createElement('small');note.textContent='현재 AI 기준 추천 · 직접 선택해 진행하세요.';root.append(note)}
+  function setFeedbackEnabled(value){feedbackEnabled=!!value;previous=null;render()}
+  function content(root,p,inline=false){root.replaceChildren();if(inline){const button=document.createElement('button');button.type='button';button.className='ai-advice-inline-toggle';button.textContent='AI 도움 ON';button.setAttribute('aria-pressed','true');button.onclick=()=>setEnabled(false);root.append(button)}const title=document.createElement('strong');title.textContent=p.title;const detail=document.createElement('p');detail.textContent=p.detail;root.append(title,detail);if(p.items?.length){const list=document.createElement('ul');for(const text of p.items){const li=document.createElement('li');li.textContent=text;list.append(li)}root.append(list)}
+    const more=document.createElement('button');more.type='button';more.className='ai-feedback-toggle';more.textContent='심화 피드백 '+(feedbackEnabled?'ON':'OFF');more.setAttribute('aria-pressed',String(feedbackEnabled));more.onclick=()=>setFeedbackEnabled(!feedbackEnabled);root.append(more);
+    if(feedbackEnabled){const list=document.createElement('ul');for(const text of p.feedback?.length?p.feedback:['현재 선택 가능한 행동이 정해지면 자세한 근거를 표시합니다.']){const li=document.createElement('li');li.textContent=text;list.append(li)}root.append(list)}
+    const note=document.createElement('small');note.textContent='현재 AI 기준 추천 · 직접 선택해 진행하세요.';root.append(note)}
   function render(){
     if(!enabled){clear();for(const dialog of document.querySelectorAll('dialog[open]')){if(dialog.id!=='effect-dialog'&&dialog.id!=='action-dialog'&&!dialog.querySelector('[data-ui="paymentCards"]'))continue;let box=dialog.querySelector('.ai-advice-inline');if(!box){box=document.createElement('section');box.className='ai-advice-inline';dialog.prepend(box)}if(!box.adviceOff){box.replaceChildren();const button=document.createElement('button');button.type='button';button.textContent='AI 도움 OFF';button.setAttribute('aria-pressed','false');button.onclick=()=>setEnabled(true);box.append(button);box.adviceOff=true;box.advicePlan=null}}return}
     const p=advisor.recommend(),dialogs=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id==='effect-dialog'||d.id==='action-dialog'||d.querySelector('[data-ui="paymentCards"]'));
     if(p!==previous){clear();content(panel,p);previous=p;for(const {node,role} of p.refs||[]){node.classList.add(role==='cost'?'ai-advice-cost':'ai-advice-target');marked.push(node)}}
-    for(const dialog of dialogs){let box=dialog.querySelector('.ai-advice-inline');if(!box){box=document.createElement('section');box.className='ai-advice-inline';box.setAttribute('aria-label','AI 추천');dialog.prepend(box)}if(box.advicePlan!==p){content(box,p,true);box.adviceOff=false;box.advicePlan=p}
+    for(const dialog of dialogs){let box=dialog.querySelector('.ai-advice-inline');if(!box){box=document.createElement('section');box.className='ai-advice-inline';box.setAttribute('aria-label','AI 추천');dialog.prepend(box)}if(box.advicePlan!==p||box.adviceFeedback!==feedbackEnabled){content(box,p,true);box.adviceOff=false;box.advicePlan=p;box.adviceFeedback=feedbackEnabled}
       const choice=effects.getChoice(),decision=actions.getDecision();
       for(const button of dialog.querySelectorAll('[data-ui="effectChoice"],[data-ui="colorTarget"],[data-ui="reactionChoice"],.payment-choice')){
         let node=button.effectCard||button.costCard;if(button.dataset.ui==='colorTarget')node=decision?.targets[[...dialog.querySelectorAll('[data-ui="colorTarget"]')].indexOf(button)];if(button.dataset.ui==='reactionChoice')node=decision?.options[[...dialog.querySelectorAll('[data-ui="reactionChoice"]')].indexOf(button)]?.card;
@@ -75,6 +121,6 @@ function mountAIAdvisor({document,advisor,effects,actions}){
     }
   }
   toggle.onclick=()=>setEnabled(!enabled);setEnabled(false);
-  return {render,setEnabled,isEnabled:()=>enabled};
+  return {render,setEnabled,isEnabled:()=>enabled,setFeedbackEnabled,isFeedbackEnabled:()=>feedbackEnabled};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={createAIAdvisor,mountAIAdvisor};
+if(typeof module!=='undefined'&&module.exports)module.exports={createAIAdvisor,mountAIAdvisor,explainRecommendation};

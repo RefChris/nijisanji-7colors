@@ -105,7 +105,12 @@ else if(typeof GameBoards!=='undefined'&&GameBoards.size===2){
     const owner=s.opening.owner,b=GameBoards.get(owner),title=document.createElement('h2'),hint=document.createElement('p'),cards=document.createElement('div');
     title.textContent=(s.enabled?'내':owner==='player'?'플레이어 1':'플레이어 2')+' 시작 패 · '+b.hand.children.length+'장';hint.textContent=s.opening.used?'멀리건을 사용했습니다. 새 패를 확인하고 확정하세요.':'패 전체를 덱에 섞고 같은 장수로 다시 뽑을 수 있습니다. 대전당 1회입니다.';cards.className='mulligan-cards';
     for(const c of b.hand.children){const img=document.createElement('img');img.src=c.src;img.dataset.cardId=c.dataset.cardId;img.alt=CardInfo[c.dataset.cardId].name;cards.append(img)}
-    const redraw=document.createElement('button'),keep=document.createElement('button');redraw.textContent='전체 다시 뽑기 (1회)';redraw.disabled=s.opening.used;redraw.onclick=()=>matchController.chooseOpening(owner,true);keep.textContent=s.opening.used?'이 패로 확정':'이 패로 시작';keep.onclick=()=>matchController.chooseOpening(owner,false);openingDialog.replaceChildren(title,hint,cards,redraw,keep);openingDialog.showModal();
+    const redraw=document.createElement('button'),keep=document.createElement('button');redraw.textContent='전체 다시 뽑기 (1회)';redraw.disabled=s.opening.used;redraw.onclick=()=>matchController.chooseOpening(owner,true);keep.textContent=s.opening.used?'이 패로 확정':'이 패로 시작';keep.onclick=()=>matchController.chooseOpening(owner,false);const deck=GameDeck.getDeck(b.deckKey()),advice=NijiMulliganAdvisor.render(document,{
+      cards:[...b.hand.children].map(c=>+c.dataset.cardId),info:CardInfo,channel:CardInfo[deck?.channel],
+      deckIds:deck?GameDeck.createDeck(b.deckKey()):null,used:s.opening.used,enabled:adviceUI?.isEnabled()||false,feedbackEnabled:adviceUI?.isFeedbackEnabled()||false,
+      onFeedbackToggle:value=>adviceUI.setFeedbackEnabled(value),
+      onToggle:value=>adviceUI.setEnabled(value)});
+    openingDialog.replaceChildren(title,hint,cards,advice,redraw,keep);openingDialog.showModal();
   }
   function render(s){
     const inLobby=s.scene==='lobby';const support=document.querySelector('#bp01-support-note');if(support)support.hidden=inLobby||![...GameBoards.values()].some(b=>{const d=GameDeck.getDeck(b.deckKey());return [d.channel,...d.entries.filter(e=>e.count).map(e=>e.id)].some(id=>CardInfo[id]?.effectSupport==='manual')});document.body.dataset.screen=inLobby?'lobby':'match';
@@ -131,6 +136,7 @@ else if(typeof GameBoards!=='undefined'&&GameBoards.size===2){
   pause.onclick=()=>matchController.pause();
   const advisor=createAIAdvisor({boards:GameBoards,match:matchController,effects:cardEffects,actions:actionGame,strategy:NijiAI,info:CardInfo});
   adviceUI=mountAIAdvisor({document,advisor,effects:cardEffects,actions:actionGame});
+  globalThis.NijiAIHelp=adviceUI;
   const lobby=createGameLobby({match:matchController});
   document.querySelector('#ai-restart').onclick=()=>lobby.open();
   // Public card inspection remains available. AI board moves and out-of-turn

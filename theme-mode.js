@@ -1,8 +1,8 @@
 (() => {
   const key = '7colors-theme';
   const root = document.documentElement;
-  const normalize = value => value === 'dark' ? 'dark' : 'light';
-  let theme = 'light';
+  const normalize = value => value === 'light' ? 'light' : 'dark';
+  let theme = 'dark';
   try { theme = normalize(localStorage.getItem(key)); } catch {}
   function apply(value) {
     theme = normalize(value);

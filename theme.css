@@ -1,0 +1,148 @@
+/* Shared colors for the card studio, lobby and play area. */
+:root {
+  color-scheme: light;
+  --paper: #f5f2e9;
+  --surface: #fffcf5;
+  --panel: #eee8db;
+  --line: #d5c9b5;
+  --ink: #233b3a;
+  --muted: #596c65;
+  --accent: #285f5b;
+  --accent-soft: #dce9df;
+  --gold: #89672e;
+  --shadow: 0 3px 14px #40352212;
+}
+
+/* Home and navigation */
+#home-screen { background: var(--paper); color: var(--ink); }
+#home-screen .home-header {
+  background: transparent; border-bottom: 1px solid var(--line);
+  padding: 0 0 20px; color: var(--ink);
+}
+#home-screen .home-links a, .studio-header a { color: var(--accent); }
+#home-screen .home-choices button { color: var(--ink); }
+#home-screen .home-choices button:first-child { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+#home-screen .home-choices button:hover { filter: brightness(.97); }
+.studio-header { background: var(--surface); border-color: var(--line); }
+.studio-header .brand { color: var(--ink); }
+
+/* Lobby and online rooms */
+.lobby { background: var(--paper); color: var(--ink); }
+.lobby-brand, .lobby-brand span, .lobby-kicker { color: var(--accent); }
+.lobby-description, .lobby-caption, .lobby-panel-heading p,
+.lobby-deck > div > span, .lobby-deck p, .lobby-dice-header > span,
+.dice-player > span:first-child, .dice-versus, .dice-order,
+.lobby-roll-hint, .lobby-deck-selectors label { color: var(--muted); }
+.lobby-caption span + span, .lobby-deck { border-color: var(--line); }
+.lobby-fan:after { background: #52675a50; }
+.lobby-panel { background: var(--surface); border-color: var(--line); box-shadow: 0 12px 36px #40352216; }
+.lobby-deck-selectors select, .online-panel select, .online-panel input:not([type="checkbox"]) {
+  background: var(--surface); color: var(--ink); border-color: var(--line);
+}
+.lobby-deck-ready, .dice-order.first, .lobby-roll-status, .online-status,
+.matching-link, .matching-home { color: var(--accent); }
+.lobby-die, .dice-player:last-child .lobby-die {
+  background: linear-gradient(135deg, var(--surface), #b7d2c1);
+  box-shadow: inset 0 2px 1px #ffffff99, 0 6px 0 #75958a, 0 12px 20px #40352222;
+}
+.die-pip { background: var(--accent); }
+.lobby .lobby-primary, .online-panel > button, .online-entry button, .online-room-controls button {
+  background: var(--accent); border-color: var(--accent); color: var(--surface);
+}
+.lobby .lobby-primary:hover:enabled, .online-panel > button:hover:enabled,
+.online-entry button:hover:enabled, .online-room-controls button:hover:enabled {
+  background: #214e4a; border-color: #214e4a;
+}
+.lobby .lobby-primary:disabled:not(.lobby-start) { color: var(--muted); }
+.library-links a, [data-home-back], .lobby button.lobby-deck-ready {
+  color: var(--accent); border-color: var(--line); background: var(--surface);
+}
+.deck-options-toggle, .online-panel label, .online-panel small, .public-status,
+.public-room-row small { color: var(--muted); }
+.online-panel, .public-rooms { border-color: var(--line); }
+.online-panel input[type="checkbox"], input[type="checkbox"] {
+  accent-color: var(--accent); background: transparent; padding: 0; width: auto;
+}
+.public-room-row { background: var(--panel); border-color: var(--line); }
+.online-invitation { border-color: var(--accent); }
+
+/* Game board and persistent inspector */
+body[data-screen] { background: var(--paper); color: var(--ink); }
+:where(body[data-screen]) button, :where(body[data-screen]) select, :where(body[data-screen]) summary {
+  background-color: var(--surface); color: var(--ink); border-color: var(--line);
+}
+body[data-screen] > header {
+  background: var(--surface); border-color: var(--line); color: var(--ink);
+}
+body[data-screen] > header .brand, body[data-screen] > header .brand span { color: var(--accent); }
+body[data-screen] > main { background: var(--paper); }
+.card-inspector { background: var(--surface); border-color: var(--line); }
+.inspector-heading, .inspector-content small, .inspector-content dt,
+.inspector-empty, .zone h3, .zone-label, .deck-label, .niji-label,
+.trash-title, .trash-count, .log[data-count="0"]:after, .hand-title,
+.phase-track button, .phase-action, .skip-phase, .battle-divider {
+  color: var(--muted);
+}
+.inspector-content h2, .hand-title span { color: var(--ink); }
+.inspector-empty, .table, .zone { border-color: var(--line); }
+.inspector-empty span { color: #78958a; }
+.table { background: linear-gradient(125deg, #f9f6ed, var(--panel)); }
+.zone { background: #fffcf580; }
+.field { background: #dce9df80; }
+.hand-panel { background: var(--surface); border-color: var(--line); }
+.opponent-board .hand-panel { background: transparent; }
+.opponent-board .player-mark { color: var(--gold); border-color: #b69c68; }
+.deck { background: repeating-linear-gradient(45deg, #426e65 0 2px, #31594f 2px 7px); border-color: #75958a; }
+.deck b { background: var(--surface); color: var(--ink); }
+.niji-slot {
+  color: var(--ink);
+  background: linear-gradient(to bottom, var(--surface), color-mix(in srgb, var(--color), var(--surface) 72%));
+  border-color: color-mix(in srgb, var(--color), var(--line) 55%);
+}
+.niji-slot:empty { border-color: var(--line); }
+.battle-divider:before, .battle-divider:after { background: linear-gradient(90deg, transparent, var(--line), transparent); }
+.phase-track button.active, .ai-controls span { color: var(--accent); }
+.next-phase, .main-effect-button { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.next-phase:hover:enabled, .main-effect-button:hover:enabled { background: #214e4a; color: var(--surface); }
+.main-effect-button:disabled { background: var(--panel); color: var(--muted); }
+.skip-phase { border-color: var(--line); }
+.player-mark, .set-hidden[data-owner="player"] { border-color: var(--accent); }
+
+/* Dialogs, tooltips and notifications */
+body[data-screen] button, body[data-screen] select, body[data-screen] summary {
+  border-color: var(--line);
+}
+body[data-screen] > header button, body[data-screen] > header summary,
+body[data-screen] dialog button, body[data-screen] dialog select {
+  background-color: var(--surface); color: var(--ink);
+}
+body[data-screen] button:hover:enabled { border-color: var(--accent); }
+body[data-screen] dialog, .menu-content, .card-tooltip, .game-notice,
+.unit-actions, .decision-dock, .mulligan-dialog, .online-notice {
+  background: var(--surface); color: var(--ink);
+  border-color: var(--line); box-shadow: 0 8px 28px #40352230;
+}
+body[data-screen] dialog::backdrop { background: #233b3a80; }
+.menu-content p, .card-tooltip small, .card-tooltip dt, .tooltip-color,
+body[data-screen] dialog p, .action-dialog p, .effect-dialog p,
+.deck-card-detail > p, .deck-catalog > p, .trash-dialog > p,
+.trash-cards figcaption, .trash-cards > p, .deck-catalog-cards span,
+.decision-dock-text span, .unit-actions small, .payment-source {
+  color: var(--muted);
+}
+.card-tooltip h2, .inspector-content h2, .attack-context strong,
+.decision-dock-text strong { color: var(--ink); }
+.tooltip-stats, .ai-advice, .ai-advice-inline, .battle-result,
+.attack-context { background: var(--accent-soft); border-color: var(--line); }
+.tooltip-stats dd, .ai-advice strong, .ai-advice-inline strong,
+.ai-advice p, .ai-advice-inline p, .ai-advice small, .ai-advice-inline small,
+.attack-context span, .attack-context small { color: var(--accent); }
+.battle-combatant input { background: var(--surface); color: var(--ink); border-color: var(--line); }
+body[data-screen] .effect-choice.selected, body[data-screen] .payment-choice.selected,
+body[data-screen] #ai-help[aria-pressed="true"] {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+}
+.online-match .online-clock { background: var(--panel); color: var(--ink); border-color: var(--line); }
+.online-match .online-clock.running { color: var(--accent); border-color: var(--accent); box-shadow: none; }
+.online-match .online-clock.urgent { color: #9c3434; border-color: #b95858; }
+.bp01-support-note { background: #f4e8cc; color: #70521e; border-color: #b69c68; }

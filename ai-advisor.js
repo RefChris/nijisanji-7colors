@@ -18,8 +18,8 @@ function explainRecommendation(kind,s,selected=[],context={}){
   if(kind==='play'){
     const a=context.strategy?.mainAnalysis?.(s,source?.token);
     if(a?.followName&&a.followGain>(a.otherFollowGain||0)+.1)
-      return [name(source)+'을 먼저 내면 '+a.followName+'까지 이어지는 전개 이득이 더 커집니다.'];
-    if(colorText)return [name(source)+'을 남겨 전개하면 아직 확보하지 못한 '+colorText+' 컬러를 노릴 경로가 늘어납니다.'];
+      return [name(source)+'부터 내면 '+a.followName+'까지 이어지는 전개 이득이 더 커집니다.'];
+    if(colorText)return [name(source)+'부터 전개하면 아직 확보하지 못한 '+colorText+' 컬러를 노릴 경로가 늘어납니다.'];
     if(a)return [(a.otherName?a.otherName+'을 내는 선택보다 ':'')+'비용 소모와 후속 전개를 함께 고려했을 때 '+name(source)+'의 전개 가치가 높습니다.'];
   }
   if(kind==='set'&&source){
@@ -54,7 +54,7 @@ function explainRecommendation(kind,s,selected=[],context={}){
     return [name(source)+'의 판면 기여도가 높아 이번 효과로 얻는 이득을 크게 만들 수 있습니다.'];
   }
   if(kind==='reaction')
-    return [source?'상대 행동을 막아 줄이는 손실이 '+name(source)+'을 수비에 쓰는 기회비용보다 크다고 판단했습니다.':'지금 막는 이득보다 수비 자원을 남겨 다음 공격에 대비하는 가치가 높습니다.'];
+    return [source?'상대 행동을 막아 줄이는 손실이 '+name(source)+'의 수비 자원을 소모하는 기회비용보다 크다고 판단했습니다.':'지금 막는 이득보다 수비 자원을 남겨 다음 공격에 대비하는 가치가 높습니다.'];
   if(kind==='advance'&&context.phase===1)
     return ['추가 전개로 얻는 이득이 자원 소모를 상쇄하지 못해, 손패를 남기는 편이 유리합니다.'];
   if(kind==='advance'&&context.phase===2)

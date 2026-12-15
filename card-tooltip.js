@@ -46,7 +46,7 @@
     hide();
     const info = CardInfo[card.id];
     const heading = document.createElement('h2');
-    heading.textContent = info.name;
+    heading.textContent = info.displayName || info.name;
     const type = document.createElement('small');
     type.textContent = `${info.type} · ${typeof GameDeck!=='undefined'?GameDeck.cardCode(card.id):info.code||'NJ-SD'+(card.id>=300?'04':card.id>=200?'03':card.id>=100?'01':'02')+'-'+String(card.id%100).padStart(3,'0')}`;
     const stats = document.createElement('dl');
@@ -70,7 +70,7 @@
       const preview = document.createElement('img');
       preview.className = 'inspector-card-image';
       preview.src = card.img.getAttribute('src');
-      preview.alt = `${info.name} 카드 확대`;
+      preview.alt = `${info.displayName || info.name} 카드 확대`;
       preview.draggable = false;
       tooltip.replaceChildren(preview, heading, type, stats, details);
     } else tooltip.replaceChildren(heading, type, stats, details);

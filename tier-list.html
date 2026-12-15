@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7colors · 전체 덱 티어리스트</title><link rel="icon" href="output/card-back.svg" type="image/svg+xml"><style>
+*{box-sizing:border-box}body{margin:0;background:#10131e;color:#edf0ff;font:15px/1.55 system-ui,sans-serif}
+header,main{max-width:1060px;margin:auto;padding:20px}header{display:flex;gap:20px;align-items:center;border-bottom:1px solid #30364c}
+a{color:#a9baff}header a:first-child{font-size:23px;font-weight:800;color:white;text-decoration:none;margin-right:auto}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:20px 0 10px}p{color:#afb8d1;margin:5px 0}
+.intro{max-width:780px;margin-bottom:22px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+button{background:#232a40;border:1px solid #39425f;color:inherit;border-radius:20px;padding:7px 17px;cursor:pointer}
+button[aria-pressed=true]{background:#a9baff;color:#10131e}.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
+.entry{background:#1a2031;border:1px solid #303a55;border-radius:15px;padding:14px}.entry[hidden]{display:none}
+.summary{display:flex;gap:12px;align-items:center}.summary img{width:52px;max-height:70px;object-fit:contain;border-radius:5px}
+.rank{color:#9aa7c6;font-weight:700}.badge{background:#39466b;border-radius:6px;padding:1px 8px;font-weight:800}
+h2{font-size:19px;margin:3px 0}.score{margin-left:auto;font-size:22px;color:#b7c6ff;white-space:nowrap}
+details{margin-top:12px;border-top:1px solid #303a55;padding-top:10px}summary{cursor:pointer;color:#a9baff}
+.list{margin:10px 0}.list div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #293148;font-size:13px}
+@media(max-width:420px){header,main{padding:12px}.summary{gap:8px}.score{font-size:18px}}
+</style></head><body><header><a href="./">7colors</a><a href="cards.html">카드 목록</a><a href="./">대전하기</a></header>
+<main><div class="intro"><h1>전체 덱 티어리스트</h1><p>14개 채널의 선정 덱을 동일한 AI로 비교했습니다. 상대별 48판, 총 4,368판의 별도 대전 결과입니다.</p>
+<p>S 55% 이상 · A 52% 이상 · B 48% 이상 · C 45% 이상 · D 45% 미만. 미결은 0.5승으로 계산합니다. 구간이 겹치는 덱은 순위 차이를 신중히 해석하세요.</p>
+<p>전체 조합의 전역 최적성은 확인하지 못했습니다. 채널별 합법 카드 풀에서 후보를 탐색했습니다.</p></div>
+<p><a href="output/all-channel-optimization/matchups.csv" download>상대별 점수 CSV</a> · <a href="output/all-channel-optimization/tier-list.csv" download>티어 CSV</a> · <a href="docs/all-cards-ko.md" download>전체 카드 한국어 목록</a></p>
+<nav class="filters" aria-label="티어 필터"><button data-filter="전체" aria-pressed="true">전체</button><button data-filter="S" aria-pressed="false">S</button><button data-filter="A" aria-pressed="false">A</button><button data-filter="B" aria-pressed="false">B</button><button data-filter="C" aria-pressed="false">C</button><button data-filter="D" aria-pressed="false">D</button></nav>
+<section class="entries"><article class="entry" data-tier="S">
+    <div class="summary"><span class="rank">1</span><img src="output/cards/NJ-BP01/NJ-BP01-002.jpg" alt="" loading="lazy">
+      <div><span class="badge">S</span><h2>데비데비 데비루</h2><p>58.65% ~ 67.79% · 95% 구간</p></div>
+      <strong class="score">63.30%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD01-002 · 시즈카 린</span><b>×1</b></div><div><span>NJ-SD01-007 · 츠키노 미토</span><b>×2</b></div><div><span>NJ-SD01-009 · 츠키노 미토</span><b>×1</b></div><div><span>NJ-SD01-010 · 히구치 카에데</span><b>×1</b></div><div><span>NJ-SD01-011 · 히구치 카에데</span><b>×2</b></div><div><span>NJ-SD01-012 · 히구치 카에데</span><b>×1</b></div><div><span>NJ-SD01-013 · 히구치 카에데</span><b>×3</b></div><div><span>NJ-SD01-014 · 근육 사랑</span><b>×1</b></div><div><span>NJ-SD01-015 · 압</span><b>×1</b></div><div><span>NJ-BP01-003 · 이에나가 무기</span><b>×4</b></div><div><span>NJ-BP01-004 · 이에나가 무기</span><b>×2</b></div><div><span>NJ-BP01-006 · 켄모치 토우야</span><b>×2</b></div><div><span>NJ-BP01-007 · 켄모치 토우야</span><b>×3</b></div><div><span>NJ-BP01-009 · 켄모치 토우야</span><b>×4</b></div><div><span>NJ-BP01-013 · 타카미야 리온</span><b>×4</b></div><div><span>NJ-BP01-015 · 타카미야 리온</span><b>×1</b></div><div><span>NJ-BP01-017 · 데비데비 데비루</span><b>×2</b></div><div><span>NJ-BP01-018 · 데비데비 데비루</span><b>×4</b></div><div><span>NJ-BP01-019 · 데비데비 데비루</span><b>×3</b></div><div><span>NJ-BP01-020 · 데비데비 데비루</span><b>×1</b></div><div><span>NJ-BP01-021 · 후시미 가쿠</span><b>×2</b></div><div><span>NJ-BP01-024 · 유우히 리리</span><b>×2</b></div><div><span>NJ-BP01-026 · 렌 조토</span><b>×1</b></div><div><span>NJ-BP01-028 · 달밤에 걸리는 마법</span><b>×1</b></div><div><span>NJ-BP01-123 · 켄모치 토우야</span><b>×1</b></div>
+    </div><p>로비에서 ‘데비데비 데비루 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="S">
+    <div class="summary"><span class="rank">2</span><img src="output/cards/NJ-SD01/NJ-SD01-001.png" alt="" loading="lazy">
+      <div><span class="badge">S</span><h2>츠키노 미토</h2><p>58.49% ~ 65.38% · 95% 구간</p></div>
+      <strong class="score">62.02%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD01-002 · 시즈카 린</span><b>×4</b></div><div><span>NJ-SD01-003 · 시즈카 린</span><b>×4</b></div><div><span>NJ-SD01-004 · 시즈카 린</span><b>×3</b></div><div><span>NJ-SD01-005 · 시즈카 린</span><b>×4</b></div><div><span>NJ-SD01-006 · 츠키노 미토</span><b>×4</b></div><div><span>NJ-SD01-007 · 츠키노 미토</span><b>×3</b></div><div><span>NJ-SD01-008 · 츠키노 미토</span><b>×2</b></div><div><span>NJ-SD01-009 · 츠키노 미토</span><b>×3</b></div><div><span>NJ-SD01-010 · 히구치 카에데</span><b>×3</b></div><div><span>NJ-SD01-011 · 히구치 카에데</span><b>×4</b></div><div><span>NJ-SD01-012 · 히구치 카에데</span><b>×2</b></div><div><span>NJ-SD01-013 · 히구치 카에데</span><b>×3</b></div><div><span>NJ-SD01-014 · 근육 사랑</span><b>×4</b></div><div><span>NJ-SD01-015 · 압</span><b>×1</b></div><div><span>NJ-SD01-016 · 네버 글로우 업</span><b>×2</b></div><div><span>NJ-BP01-008 · 켄모치 토우야</span><b>×1</b></div><div><span>NJ-BP01-021 · 후시미 가쿠</span><b>×1</b></div><div><span>NJ-BP01-024 · 유우히 리리</span><b>×2</b></div>
+    </div><p>로비에서 ‘츠키노 미토 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="S">
+    <div class="summary"><span class="rank">3</span><img src="output/cards/NJ-BP01/NJ-BP01-121.jpg" alt="" loading="lazy">
+      <div><span class="badge">S</span><h2>오세키반</h2><p>54.97% ~ 62.34% · 95% 구간</p></div>
+      <strong class="score">58.65%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD01-002 · 시즈카 린</span><b>×4</b></div><div><span>NJ-SD01-003 · 시즈카 린</span><b>×4</b></div><div><span>NJ-SD01-004 · 시즈카 린</span><b>×3</b></div><div><span>NJ-SD01-005 · 시즈카 린</span><b>×4</b></div><div><span>NJ-SD01-007 · 츠키노 미토</span><b>×3</b></div><div><span>NJ-SD01-008 · 츠키노 미토</span><b>×2</b></div><div><span>NJ-SD01-009 · 츠키노 미토</span><b>×3</b></div><div><span>NJ-SD01-010 · 히구치 카에데</span><b>×3</b></div><div><span>NJ-SD01-011 · 히구치 카에데</span><b>×4</b></div><div><span>NJ-SD01-012 · 히구치 카에데</span><b>×3</b></div><div><span>NJ-SD01-013 · 히구치 카에데</span><b>×3</b></div><div><span>NJ-SD01-014 · 근육 사랑</span><b>×4</b></div><div><span>NJ-SD01-015 · 압</span><b>×2</b></div><div><span>NJ-SD01-016 · 네버 글로우 업</span><b>×3</b></div><div><span>NJ-BP01-008 · 켄모치 토우야</span><b>×1</b></div><div><span>NJ-BP01-021 · 후시미 가쿠</span><b>×1</b></div><div><span>NJ-BP01-024 · 유우히 리리</span><b>×2</b></div><div><span>NJ-BP01-109 · 하카세 후유키</span><b>×1</b></div>
+    </div><p>로비에서 ‘오세키반 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="S">
+    <div class="summary"><span class="rank">4</span><img src="output/cards/NJ-SD03/NJ-SD03-001.png" alt="" loading="lazy">
+      <div><span class="badge">S</span><h2>사사키 사쿠</h2><p>53.21% ~ 60.10% · 95% 구간</p></div>
+      <strong class="score">56.73%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD03-002 · 사사키 사쿠</span><b>×4</b></div><div><span>NJ-SD03-003 · 사사키 사쿠</span><b>×1</b></div><div><span>NJ-SD03-004 · 사사키 사쿠</span><b>×2</b></div><div><span>NJ-SD03-005 · 사사키 사쿠</span><b>×2</b></div><div><span>NJ-SD03-006 · 혼마 히마와리</span><b>×1</b></div><div><span>NJ-SD03-008 · 혼마 히마와리</span><b>×3</b></div><div><span>NJ-SD03-009 · 혼마 히마와리</span><b>×2</b></div><div><span>NJ-SD03-011 · 마카이노 리리무</span><b>×1</b></div><div><span>NJ-SD03-012 · 마카이노 리리무</span><b>×1</b></div><div><span>NJ-SD03-016 · 리로드 포인트</span><b>×3</b></div><div><span>NJ-BP01-063 · 우즈키 코우</span><b>×3</b></div><div><span>NJ-BP01-064 · 우즈키 코우</span><b>×1</b></div><div><span>NJ-BP01-065 · 우즈키 코우</span><b>×3</b></div><div><span>NJ-BP01-066 · 사사키 사쿠</span><b>×2</b></div><div><span>NJ-BP01-072 · 시로세 이스미</span><b>×1</b></div><div><span>NJ-BP01-074 · 스메라기 레오</span><b>×1</b></div><div><span>NJ-BP01-075 · 스메라기 레오</span><b>×1</b></div><div><span>NJ-BP01-077 · 하나카고 츠바사</span><b>×2</b></div><div><span>NJ-BP01-078 · 하나카고 츠바사</span><b>×1</b></div><div><span>NJ-BP01-080 · 마카이노 리리무</span><b>×1</b></div><div><span>NJ-BP01-083 · 리제 헬레스타</span><b>×3</b></div><div><span>NJ-BP01-084 · 리제 헬레스타</span><b>×2</b></div><div><span>NJ-BP01-085 · 리제 헬레스타</span><b>×4</b></div><div><span>NJ-BP01-086 · 잠깐 휴식</span><b>×3</b></div><div><span>NJ-BP01-090 · 레이니 데이 · 비 오는 날</span><b>×1</b></div><div><span>NJ-BP01-125 · 리제 헬레스타</span><b>×1</b></div>
+    </div><p>로비에서 ‘사사키 사쿠 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="S">
+    <div class="summary"><span class="rank">5</span><img src="output/cards/NJ-SD04/NJ-SD04-001.png" alt="" loading="lazy">
+      <div><span class="badge">S</span><h2>카가미 하야토</h2><p>54.01% ~ 59.29% · 95% 구간</p></div>
+      <strong class="score">56.73%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD04-002 · 카가미 하야토</span><b>×4</b></div><div><span>NJ-SD04-003 · 카가미 하야토</span><b>×4</b></div><div><span>NJ-SD04-004 · 카가미 하야토</span><b>×2</b></div><div><span>NJ-SD04-005 · 카가미 하야토</span><b>×1</b></div><div><span>NJ-SD04-006 · 하카세 후유키</span><b>×4</b></div><div><span>NJ-SD04-007 · 하카세 후유키</span><b>×2</b></div><div><span>NJ-SD04-008 · 하카세 후유키</span><b>×3</b></div><div><span>NJ-SD04-009 · 하카세 후유키</span><b>×4</b></div><div><span>NJ-SD04-010 · 요루미 레나</span><b>×4</b></div><div><span>NJ-SD04-011 · 요루미 레나</span><b>×3</b></div><div><span>NJ-SD04-012 · 요루미 레나</span><b>×3</b></div><div><span>NJ-SD04-013 · 요루미 레나</span><b>×2</b></div><div><span>NJ-SD04-014 · 슬리브 교체</span><b>×4</b></div><div><span>NJ-SD04-015 · 대폭발</span><b>×4</b></div><div><span>NJ-SD04-016 · 앙코르 스테이지</span><b>×2</b></div><div><span>NJ-BP01-102 · 쿠라모치 메루토</span><b>×1</b></div><div><span>NJ-BP01-105 · 시시도 아카리</span><b>×1</b></div><div><span>NJ-BP01-111 · 하야마 마린</span><b>×1</b></div><div><span>NJ-BP01-116 · 요루미 레나</span><b>×1</b></div>
+    </div><p>로비에서 ‘카가미 하야토 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="A">
+    <div class="summary"><span class="rank">6</span><img src="output/cards/NJ-BP01/NJ-BP01-032.jpg" alt="" loading="lazy">
+      <div><span class="badge">A</span><h2>시이나 유이카</h2><p>51.60% ~ 58.81% · 95% 구간</p></div>
+      <strong class="score">54.97%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD02-002 · 이브라힘</span><b>×1</b></div><div><span>NJ-SD02-004 · 이브라힘</span><b>×1</b></div><div><span>NJ-SD02-006 · 엑스 알비오</span><b>×1</b></div><div><span>NJ-SD02-007 · 엑스 알비오</span><b>×1</b></div><div><span>NJ-SD02-008 · 엑스 알비오</span><b>×2</b></div><div><span>NJ-SD02-009 · 엑스 알비오</span><b>×4</b></div><div><span>NJ-SD02-010 · 쿠즈하</span><b>×4</b></div><div><span>NJ-SD02-011 · 쿠즈하</span><b>×2</b></div><div><span>NJ-SD02-012 · 쿠즈하</span><b>×1</b></div><div><span>NJ-SD02-013 · 쿠즈하</span><b>×3</b></div><div><span>NJ-SD02-014 · 게임 시작</span><b>×1</b></div><div><span>NJ-SD02-016 · 흡혈귀의 밤</span><b>×1</b></div><div><span>NJ-BP01-033 · 아카바네 요코</span><b>×3</b></div><div><span>NJ-BP01-034 · 아카바네 요코</span><b>×1</b></div><div><span>NJ-BP01-036 · 이브라힘</span><b>×1</b></div><div><span>NJ-BP01-040 · 쿠즈하</span><b>×2</b></div><div><span>NJ-BP01-041 · 시이나 유이카</span><b>×1</b></div><div><span>NJ-BP01-042 · 시이나 유이카</span><b>×3</b></div><div><span>NJ-BP01-043 · 시이나 유이카</span><b>×2</b></div><div><span>NJ-BP01-044 · 시이나 유이카</span><b>×1</b></div><div><span>NJ-BP01-046 · 하야세 소우</span><b>×3</b></div><div><span>NJ-BP01-047 · 마이모토 케이스케</span><b>×1</b></div><div><span>NJ-BP01-050 · 야시로 키즈쿠</span><b>×1</b></div><div><span>NJ-BP01-052 · 레인 패터슨</span><b>×1</b></div><div><span>NJ-BP01-054 · 빙의 배틀</span><b>×2</b></div><div><span>NJ-BP01-055 · 영혼의 인도</span><b>×2</b></div><div><span>NJ-BP01-057 · 무지개의 괴이</span><b>×2</b></div><div><span>NJ-BP01-059 · 필중필살</span><b>×1</b></div><div><span>NJ-BP01-124 · 쿠즈하</span><b>×1</b></div>
+    </div><p>로비에서 ‘시이나 유이카 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="A">
+    <div class="summary"><span class="rank">7</span><img src="output/cards/NJ-BP01/NJ-BP01-091.jpg" alt="" loading="lazy">
+      <div><span class="badge">A</span><h2>이시가미 노조미</h2><p>50.64% ~ 55.77% · 95% 구간</p></div>
+      <strong class="score">53.04%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD04-002 · 카가미 하야토</span><b>×4</b></div><div><span>NJ-SD04-003 · 카가미 하야토</span><b>×4</b></div><div><span>NJ-SD04-004 · 카가미 하야토</span><b>×2</b></div><div><span>NJ-SD04-005 · 카가미 하야토</span><b>×1</b></div><div><span>NJ-SD04-006 · 하카세 후유키</span><b>×4</b></div><div><span>NJ-SD04-007 · 하카세 후유키</span><b>×3</b></div><div><span>NJ-SD04-008 · 하카세 후유키</span><b>×3</b></div><div><span>NJ-SD04-009 · 하카세 후유키</span><b>×4</b></div><div><span>NJ-SD04-011 · 요루미 레나</span><b>×3</b></div><div><span>NJ-SD04-012 · 요루미 레나</span><b>×3</b></div><div><span>NJ-SD04-013 · 요루미 레나</span><b>×2</b></div><div><span>NJ-SD04-014 · 슬리브 교체</span><b>×4</b></div><div><span>NJ-SD04-015 · 대폭발</span><b>×4</b></div><div><span>NJ-SD04-016 · 앙코르 스테이지</span><b>×2</b></div><div><span>NJ-BP01-098 · 이시가미 노조미</span><b>×1</b></div><div><span>NJ-BP01-099 · 이시가미 노조미</span><b>×1</b></div><div><span>NJ-BP01-102 · 쿠라모치 메루토</span><b>×1</b></div><div><span>NJ-BP01-105 · 시시도 아카리</span><b>×2</b></div><div><span>NJ-BP01-111 · 하야마 마린</span><b>×1</b></div><div><span>NJ-BP01-116 · 요루미 레나</span><b>×1</b></div>
+    </div><p>로비에서 ‘이시가미 노조미 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="A">
+    <div class="summary"><span class="rank">8</span><img src="output/cards/NJ-BP01/NJ-BP01-122.jpg" alt="" loading="lazy">
+      <div><span class="badge">A</span><h2>사쿠유이</h2><p>50.16% ~ 55.93% · 95% 구간</p></div>
+      <strong class="score">53.04%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD02-002 · 이브라힘</span><b>×1</b></div><div><span>NJ-SD02-004 · 이브라힘</span><b>×2</b></div><div><span>NJ-SD02-006 · 엑스 알비오</span><b>×1</b></div><div><span>NJ-SD02-007 · 엑스 알비오</span><b>×1</b></div><div><span>NJ-SD02-010 · 쿠즈하</span><b>×1</b></div><div><span>NJ-SD02-012 · 쿠즈하</span><b>×2</b></div><div><span>NJ-SD02-013 · 쿠즈하</span><b>×1</b></div><div><span>NJ-SD03-002 · 사사키 사쿠</span><b>×2</b></div><div><span>NJ-SD03-005 · 사사키 사쿠</span><b>×1</b></div><div><span>NJ-SD03-008 · 혼마 히마와리</span><b>×1</b></div><div><span>NJ-SD03-016 · 리로드 포인트</span><b>×1</b></div><div><span>NJ-BP01-033 · 아카바네 요코</span><b>×1</b></div><div><span>NJ-BP01-034 · 아카바네 요코</span><b>×1</b></div><div><span>NJ-BP01-036 · 이브라힘</span><b>×1</b></div><div><span>NJ-BP01-039 · 이브라힘</span><b>×1</b></div><div><span>NJ-BP01-040 · 쿠즈하</span><b>×1</b></div><div><span>NJ-BP01-042 · 시이나 유이카</span><b>×2</b></div><div><span>NJ-BP01-043 · 시이나 유이카</span><b>×2</b></div><div><span>NJ-BP01-046 · 하야세 소우</span><b>×1</b></div><div><span>NJ-BP01-047 · 마이모토 케이스케</span><b>×3</b></div><div><span>NJ-BP01-051 · 레인 패터슨</span><b>×1</b></div><div><span>NJ-BP01-052 · 레인 패터슨</span><b>×2</b></div><div><span>NJ-BP01-058 · 속사</span><b>×2</b></div><div><span>NJ-BP01-059 · 필중필살</span><b>×2</b></div><div><span>NJ-BP01-063 · 우즈키 코우</span><b>×1</b></div><div><span>NJ-BP01-064 · 우즈키 코우</span><b>×1</b></div><div><span>NJ-BP01-065 · 우즈키 코우</span><b>×2</b></div><div><span>NJ-BP01-067 · 시노미야 유노</span><b>×3</b></div><div><span>NJ-BP01-078 · 하나카고 츠바사</span><b>×3</b></div><div><span>NJ-BP01-079 · 마카이노 리리무</span><b>×2</b></div><div><span>NJ-BP01-081 · 마카이노 리리무</span><b>×1</b></div><div><span>NJ-BP01-083 · 리제 헬레스타</span><b>×1</b></div><div><span>NJ-BP01-086 · 잠깐 휴식</span><b>×1</b></div><div><span>NJ-BP01-124 · 쿠즈하</span><b>×1</b></div>
+    </div><p>로비에서 ‘사쿠유이 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="B">
+    <div class="summary"><span class="rank">9</span><img src="output/cards/NJ-BP01/NJ-BP01-062.jpg" alt="" loading="lazy">
+      <div><span class="badge">B</span><h2>리제 헬레스타</h2><p>47.76% ~ 55.45% · 95% 구간</p></div>
+      <strong class="score">51.60%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD03-003 · 사사키 사쿠</span><b>×1</b></div><div><span>NJ-SD03-005 · 사사키 사쿠</span><b>×1</b></div><div><span>NJ-SD03-006 · 혼마 히마와리</span><b>×2</b></div><div><span>NJ-SD03-008 · 혼마 히마와리</span><b>×1</b></div><div><span>NJ-SD03-009 · 혼마 히마와리</span><b>×3</b></div><div><span>NJ-SD03-010 · 마카이노 리리무</span><b>×1</b></div><div><span>NJ-SD03-011 · 마카이노 리리무</span><b>×2</b></div><div><span>NJ-SD03-012 · 마카이노 리리무</span><b>×3</b></div><div><span>NJ-SD03-013 · 마카이노 리리무</span><b>×3</b></div><div><span>NJ-SD03-016 · 리로드 포인트</span><b>×2</b></div><div><span>NJ-BP01-063 · 우즈키 코우</span><b>×3</b></div><div><span>NJ-BP01-064 · 우즈키 코우</span><b>×1</b></div><div><span>NJ-BP01-065 · 우즈키 코우</span><b>×1</b></div><div><span>NJ-BP01-067 · 시노미야 유노</span><b>×2</b></div><div><span>NJ-BP01-068 · 시노미야 유노</span><b>×2</b></div><div><span>NJ-BP01-069 · 시노미야 유노</span><b>×3</b></div><div><span>NJ-BP01-072 · 시로세 이스미</span><b>×2</b></div><div><span>NJ-BP01-074 · 스메라기 레오</span><b>×1</b></div><div><span>NJ-BP01-075 · 스메라기 레오</span><b>×1</b></div><div><span>NJ-BP01-077 · 하나카고 츠바사</span><b>×1</b></div><div><span>NJ-BP01-078 · 하나카고 츠바사</span><b>×1</b></div><div><span>NJ-BP01-079 · 마카이노 리리무</span><b>×1</b></div><div><span>NJ-BP01-082 · 리제 헬레스타</span><b>×3</b></div><div><span>NJ-BP01-083 · 리제 헬레스타</span><b>×2</b></div><div><span>NJ-BP01-085 · 리제 헬레스타</span><b>×2</b></div><div><span>NJ-BP01-086 · 잠깐 휴식</span><b>×1</b></div><div><span>NJ-BP01-088 · 황녀의 위광</span><b>×2</b></div><div><span>NJ-BP01-090 · 레이니 데이 · 비 오는 날</span><b>×1</b></div><div><span>NJ-BP01-125 · 리제 헬레스타</span><b>×1</b></div>
+    </div><p>로비에서 ‘리제 헬레스타 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="B">
+    <div class="summary"><span class="rank">10</span><img src="output/cards/NJ-BP01/NJ-BP01-001.jpg" alt="" loading="lazy">
+      <div><span class="badge">B</span><h2>켄모치 토우야</h2><p>47.60% ~ 52.72% · 95% 구간</p></div>
+      <strong class="score">50.16%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD01-002 · 시즈카 린</span><b>×1</b></div><div><span>NJ-SD01-003 · 시즈카 린</span><b>×1</b></div><div><span>NJ-SD01-005 · 시즈카 린</span><b>×4</b></div><div><span>NJ-SD01-006 · 츠키노 미토</span><b>×2</b></div><div><span>NJ-SD01-007 · 츠키노 미토</span><b>×1</b></div><div><span>NJ-SD01-009 · 츠키노 미토</span><b>×2</b></div><div><span>NJ-SD01-011 · 히구치 카에데</span><b>×1</b></div><div><span>NJ-SD01-012 · 히구치 카에데</span><b>×2</b></div><div><span>NJ-SD01-014 · 근육 사랑</span><b>×1</b></div><div><span>NJ-SD01-015 · 압</span><b>×1</b></div><div><span>NJ-BP01-004 · 이에나가 무기</span><b>×1</b></div><div><span>NJ-BP01-005 · 켄모치 토우야</span><b>×1</b></div><div><span>NJ-BP01-006 · 켄모치 토우야</span><b>×2</b></div><div><span>NJ-BP01-007 · 켄모치 토우야</span><b>×1</b></div><div><span>NJ-BP01-008 · 켄모치 토우야</span><b>×3</b></div><div><span>NJ-BP01-013 · 타카미야 리온</span><b>×4</b></div><div><span>NJ-BP01-014 · 타카미야 리온</span><b>×1</b></div><div><span>NJ-BP01-016 · 츠키노 미토</span><b>×3</b></div><div><span>NJ-BP01-017 · 데비데비 데비루</span><b>×1</b></div><div><span>NJ-BP01-018 · 데비데비 데비루</span><b>×1</b></div><div><span>NJ-BP01-020 · 데비데비 데비루</span><b>×2</b></div><div><span>NJ-BP01-021 · 후시미 가쿠</span><b>×2</b></div><div><span>NJ-BP01-022 · 후시미 가쿠</span><b>×1</b></div><div><span>NJ-BP01-025 · 렌 조토</span><b>×2</b></div><div><span>NJ-BP01-026 · 렌 조토</span><b>×4</b></div><div><span>NJ-BP01-027 · 재우기</span><b>×2</b></div><div><span>NJ-BP01-029 · 악마의 둥지</span><b>×1</b></div><div><span>NJ-BP01-030 · 네 발의 탄환</span><b>×1</b></div><div><span>NJ-BP01-123 · 켄모치 토우야</span><b>×1</b></div>
+    </div><p>로비에서 ‘켄모치 토우야 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="B">
+    <div class="summary"><span class="rank">11</span><img src="output/cards/NJ-SD02/NJ-SD02-001.png" alt="" loading="lazy">
+      <div><span class="badge">B</span><h2>쿠즈하</h2><p>46.31% ~ 51.92% · 95% 구간</p></div>
+      <strong class="score">48.88%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD02-002 · 이브라힘</span><b>×3</b></div><div><span>NJ-SD02-003 · 이브라힘</span><b>×4</b></div><div><span>NJ-SD02-004 · 이브라힘</span><b>×3</b></div><div><span>NJ-SD02-006 · 엑스 알비오</span><b>×4</b></div><div><span>NJ-SD02-007 · 엑스 알비오</span><b>×4</b></div><div><span>NJ-SD02-008 · 엑스 알비오</span><b>×4</b></div><div><span>NJ-SD02-009 · 엑스 알비오</span><b>×2</b></div><div><span>NJ-SD02-010 · 쿠즈하</span><b>×4</b></div><div><span>NJ-SD02-011 · 쿠즈하</span><b>×4</b></div><div><span>NJ-SD02-012 · 쿠즈하</span><b>×4</b></div><div><span>NJ-SD02-013 · 쿠즈하</span><b>×4</b></div><div><span>NJ-SD02-014 · 게임 시작</span><b>×3</b></div><div><span>NJ-SD02-015 · 영웅의 일격</span><b>×4</b></div><div><span>NJ-SD02-016 · 흡혈귀의 밤</span><b>×3</b></div>
+    </div><p>로비에서 ‘쿠즈하 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="B">
+    <div class="summary"><span class="rank">12</span><img src="output/cards/NJ-BP01/NJ-BP01-031.jpg" alt="" loading="lazy">
+      <div><span class="badge">B</span><h2>이브라힘</h2><p>44.55% ~ 51.76% · 95% 구간</p></div>
+      <strong class="score">48.08%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD02-002 · 이브라힘</span><b>×2</b></div><div><span>NJ-SD02-005 · 이브라힘</span><b>×1</b></div><div><span>NJ-SD02-006 · 엑스 알비오</span><b>×1</b></div><div><span>NJ-SD02-008 · 엑스 알비오</span><b>×1</b></div><div><span>NJ-SD02-009 · 엑스 알비오</span><b>×1</b></div><div><span>NJ-SD02-012 · 쿠즈하</span><b>×3</b></div><div><span>NJ-SD02-013 · 쿠즈하</span><b>×1</b></div><div><span>NJ-SD02-014 · 게임 시작</span><b>×2</b></div><div><span>NJ-SD02-015 · 영웅의 일격</span><b>×2</b></div><div><span>NJ-BP01-035 · 아카바네 요코</span><b>×3</b></div><div><span>NJ-BP01-036 · 이브라힘</span><b>×4</b></div><div><span>NJ-BP01-037 · 이브라힘</span><b>×3</b></div><div><span>NJ-BP01-038 · 이브라힘</span><b>×4</b></div><div><span>NJ-BP01-039 · 이브라힘</span><b>×1</b></div><div><span>NJ-BP01-045 · 하야세 소우</span><b>×1</b></div><div><span>NJ-BP01-046 · 하야세 소우</span><b>×3</b></div><div><span>NJ-BP01-047 · 마이모토 케이스케</span><b>×2</b></div><div><span>NJ-BP01-048 · 마이모토 케이스케</span><b>×2</b></div><div><span>NJ-BP01-049 · 야시로 키즈쿠</span><b>×4</b></div><div><span>NJ-BP01-050 · 야시로 키즈쿠</span><b>×2</b></div><div><span>NJ-BP01-051 · 레인 패터슨</span><b>×1</b></div><div><span>NJ-BP01-053 · 아카바네 요코의 무서운 이야기</span><b>×1</b></div><div><span>NJ-BP01-055 · 영혼의 인도</span><b>×1</b></div><div><span>NJ-BP01-058 · 속사</span><b>×1</b></div><div><span>NJ-BP01-059 · 필중필살</span><b>×1</b></div><div><span>NJ-BP01-060 · 뜨거운 승부사들</span><b>×1</b></div><div><span>NJ-BP01-124 · 쿠즈하</span><b>×1</b></div>
+    </div><p>로비에서 ‘이브라힘 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="D">
+    <div class="summary"><span class="rank">13</span><img src="output/cards/NJ-BP01/NJ-BP01-061.jpg" alt="" loading="lazy">
+      <div><span class="badge">D</span><h2>스메라기 레오</h2><p>20.51% ~ 27.88% · 95% 구간</p></div>
+      <strong class="score">23.88%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD03-003 · 사사키 사쿠</span><b>×1</b></div><div><span>NJ-SD03-004 · 사사키 사쿠</span><b>×2</b></div><div><span>NJ-SD03-005 · 사사키 사쿠</span><b>×1</b></div><div><span>NJ-SD03-006 · 혼마 히마와리</span><b>×2</b></div><div><span>NJ-SD03-008 · 혼마 히마와리</span><b>×3</b></div><div><span>NJ-SD03-013 · 마카이노 리리무</span><b>×2</b></div><div><span>NJ-SD03-014 · 하앗!</span><b>×2</b></div><div><span>NJ-SD03-016 · 리로드 포인트</span><b>×1</b></div><div><span>NJ-BP01-063 · 우즈키 코우</span><b>×3</b></div><div><span>NJ-BP01-064 · 우즈키 코우</span><b>×2</b></div><div><span>NJ-BP01-065 · 우즈키 코우</span><b>×4</b></div><div><span>NJ-BP01-068 · 시노미야 유노</span><b>×1</b></div><div><span>NJ-BP01-069 · 시노미야 유노</span><b>×2</b></div><div><span>NJ-BP01-070 · 시로세 이스미</span><b>×2</b></div><div><span>NJ-BP01-071 · 시로세 이스미</span><b>×1</b></div><div><span>NJ-BP01-072 · 시로세 이스미</span><b>×1</b></div><div><span>NJ-BP01-073 · 스메라기 레오</span><b>×2</b></div><div><span>NJ-BP01-074 · 스메라기 레오</span><b>×2</b></div><div><span>NJ-BP01-075 · 스메라기 레오</span><b>×3</b></div><div><span>NJ-BP01-078 · 하나카고 츠바사</span><b>×1</b></div><div><span>NJ-BP01-080 · 마카이노 리리무</span><b>×1</b></div><div><span>NJ-BP01-081 · 마카이노 리리무</span><b>×3</b></div><div><span>NJ-BP01-085 · 리제 헬레스타</span><b>×3</b></div><div><span>NJ-BP01-086 · 잠깐 휴식</span><b>×1</b></div><div><span>NJ-BP01-087 · 학교의 교표</span><b>×1</b></div><div><span>NJ-BP01-090 · 레이니 데이 · 비 오는 날</span><b>×2</b></div><div><span>NJ-BP01-125 · 리제 헬레스타</span><b>×1</b></div>
+    </div><p>로비에서 ‘스메라기 레오 · 최적화 덱’을 선택하세요.</p></details>
+  </article>
+<article class="entry" data-tier="D">
+    <div class="summary"><span class="rank">14</span><img src="output/cards/NJ-BP01/NJ-BP01-092.jpg" alt="" loading="lazy">
+      <div><span class="badge">D</span><h2>요루미 레나</h2><p>16.03% ~ 21.47% · 95% 구간</p></div>
+      <strong class="score">18.91%</strong></div>
+    <details><summary>50장 덱 구성 보기</summary><div class="list">
+      <div><span>NJ-SD04-003 · 카가미 하야토</span><b>×1</b></div><div><span>NJ-SD04-004 · 카가미 하야토</span><b>×2</b></div><div><span>NJ-SD04-006 · 하카세 후유키</span><b>×2</b></div><div><span>NJ-SD04-008 · 하카세 후유키</span><b>×1</b></div><div><span>NJ-SD04-009 · 하카세 후유키</span><b>×2</b></div><div><span>NJ-SD04-012 · 요루미 레나</span><b>×3</b></div><div><span>NJ-SD04-014 · 슬리브 교체</span><b>×4</b></div><div><span>NJ-SD04-015 · 대폭발</span><b>×2</b></div><div><span>NJ-SD04-016 · 앙코르 스테이지</span><b>×1</b></div><div><span>NJ-BP01-093 · 아르스 알마르</span><b>×2</b></div><div><span>NJ-BP01-094 · 아르스 알마르</span><b>×1</b></div><div><span>NJ-BP01-095 · 아르스 알마르</span><b>×1</b></div><div><span>NJ-BP01-098 · 이시가미 노조미</span><b>×1</b></div><div><span>NJ-BP01-099 · 이시가미 노조미</span><b>×2</b></div><div><span>NJ-BP01-100 · 카가미 하야토</span><b>×1</b></div><div><span>NJ-BP01-101 · 쿠라모치 메루토</span><b>×1</b></div><div><span>NJ-BP01-102 · 쿠라모치 메루토</span><b>×1</b></div><div><span>NJ-BP01-104 · 쿠라모치 메루토</span><b>×3</b></div><div><span>NJ-BP01-105 · 시시도 아카리</span><b>×2</b></div><div><span>NJ-BP01-108 · 시시도 아카리</span><b>×4</b></div><div><span>NJ-BP01-109 · 하카세 후유키</span><b>×2</b></div><div><span>NJ-BP01-110 · 하야마 마린</span><b>×2</b></div><div><span>NJ-BP01-111 · 하야마 마린</span><b>×1</b></div><div><span>NJ-BP01-112 · 마츠카이 마오</span><b>×3</b></div><div><span>NJ-BP01-115 · 요루미 레나</span><b>×3</b></div><div><span>NJ-BP01-116 · 요루미 레나</span><b>×1</b></div><div><span>NJ-BP01-126 · 이시가미 노조미</span><b>×1</b></div>
+    </div><p>로비에서 ‘요루미 레나 · 최적화 덱’을 선택하세요.</p></details>
+  </article></section></main><script>
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ document.querySelectorAll('[data-tier]').forEach(x=>x.hidden=b.dataset.filter!=='전체'&&x.dataset.tier!==b.dataset.filter);
+}));
+</script></body></html>

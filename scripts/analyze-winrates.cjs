@@ -1,0 +1,56 @@
+// Symmetric self-play: production strategy, effects, action resolution and match adjudication.
+// In-memory board adapter follows app.js. No mulligan or hidden-information access.
+const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {game}=require('../tests/helpers/effects-game.cjs'),decks=require('../deck-list.js'),rules=require('../rules.js');
+const defaultStrategy=require('../ai-strategy.js'),createMatch=require('../ai-match.js');
+const ctx=vm.createContext({});for(const f of ['kagami-cards.js','sasaki-cards.js','mito-cards.js','card-info.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);const info=vm.runInContext('CardInfo',ctx);
+const random=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+function shuffle(xs,rng){for(let i=xs.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[xs[i],xs[j]]=[xs[j],xs[i]]}return xs}
+function duel(seed,playerDeck,opponentDeck,first,nativeOpponent=false,customDecks={},diagnostics={}){
+ const strategy=diagnostics.strategy||defaultStrategy;
+ for(const [owner,ids] of Object.entries(customDecks)){assert.ok(['player','opponent'].includes(owner));assert.equal(ids.length,50);const key=owner==='player'?playerDeck:opponentDeck,allowed=new Set(decks.getDeck(key).entries.map(e=>e.id));assert.ok(ids.every(id=>allowed.has(id)),'custom cards must belong to the selected starter')}
+ const g=game({player:[],opponent:[]}),{boards,effects,actions}=g;let match,resetting=false,turns=1;
+ const other=owner=>owner==='player'?'opponent':'player',rngs={},counts={plays:0,battles:0,calls:0};
+ for(const [index,owner] of ['player','opponent'].entries()){
+  const b=boards[owner],rng=random(seed+index*1000003);rngs[owner]=random(seed+index*2000003+700001);let role='first',setUsed=false;
+  b.role=()=>role;b.setRole=x=>role=x;b.deckCount=()=>b.deck.length;
+  b.takeTop=n=>{const cards=b.deck.splice(0,n);if(cards.length&&!b.deck.length&&!resetting)match.noteDeckEmpty(owner);return cards};
+  b.reset=()=>{effects.reset(owner);actions.cancel(true);b.turnNumber=1;b.phaseNumber=1;setUsed=false;for(const z of ['hand','field','log','set','stage'])b[z].replaceChildren();for(const c of shuffle([...b.colors],rng)){b.setColorFace(c,false);b.colorLine.append(c)};const key=owner==='player'?playerDeck:opponentDeck;b.channel.dataset.cardId=String(decks.getDeck(key).channel);b.deck=shuffle([...(customDecks[owner]||decks.createDeck(key))],rng).map(id=>g.card(owner,id));b.hand.append(...b.takeTop(rules.initialHand(role)))};
+  b.startTurn=()=>{turns++;b.turnNumber++;setUsed=false;b.hand.append(...b.takeTop(rules.startDraw(b.hand.children.length)));effects.startTurn(owner);b.phaseNumber=1};
+  b.advance=()=>{if(b.phaseNumber===4){effects.endTurn(owner,()=>match.endTurn(owner))}else b.phaseNumber=rules.nextPhase(b.phaseNumber,b.turn(),role)};
+  b.play=(c,costs)=>{assert.equal(b.phase(),1);assert.equal(costs.length,info[c.dataset.cardId].level);assert.equal(new Set(costs).size,costs.length);assert.ok(c.parentElement===b.hand||c.parentElement===b.set);assert.ok(costs.every(x=>x&&x!==c&&(x.parentElement===b.hand||x.parentElement===b.field&&info[x.dataset.cardId].type==='라이버')));const type=info[c.dataset.cardId].type;if(type==='스테이지'&&b.stage.querySelector('img'))return false;for(const x of costs)effects.toLog(owner,x);c.classList.add('placed');c.classList.remove('rested','set-hidden');c.dataset.enteredTurn=String(b.turn());b[type==='라이버'?'field':type==='스테이지'?'stage':'log'].append(c);effects.played(owner,c);counts.plays++;return true};
+  b.setCard=c=>{if(!rules.canSet(b.phase(),setUsed,c?.parentElement===b.hand))return false;const old=b.set.querySelector('img');if(old)effects.toLog(owner,old);c.classList.add('placed');c.classList.add('set-hidden');c.classList.remove('rested');b.set.append(c);setUsed=true;return true};
+ }
+ match=createMatch({boards:new Map(Object.entries(boards)),effects,actions,strategy,info,random:rngs.opponent});resetting=true;match.reset(nativeOpponent,first);resetting=false;
+ const tokens=new WeakMap();let serial=0;const token=c=>{if(!tokens.has(c))tokens.set(c,String(++serial));return tokens.get(c)};
+ const card=c=>info[c.dataset.cardId]?{...info[c.dataset.cardId],id:+c.dataset.cardId,token:token(c),power:effects.power(c),rested:c.classList.contains('rested'),canCall:effects.canColorCall(c),enteredTurn:+c.dataset.enteredTurn}:{token:token(c),type:'컬러',colors:[],faceUp:c.dataset.faceUp==='true',...(c.dataset.faceUp==='true'?{color:c.dataset.color}:{})};
+ const collected=b=>b.colors.filter(c=>c.parentElement!==b.colorLine).map(c=>c.dataset.color);
+ const observation=owner=>{const b=boards[owner],e=boards[other(owner)];return {turn:b.turn(),hand:[...b.hand.children].map(card),set:b.set.querySelector('img')?card(b.set.querySelector('img')):null,units:[...b.field.children].map(card),enemyUnits:[...e.field.children].map(card),stage:b.stage.querySelector('img')?card(b.stage.querySelector('img')):null,log:[...b.log.children].map(card),deckCount:b.deck.length,captured:collected(e),ownCaptured:collected(b),colors:[...e.colorLine.children].map(c=>({token:token(c),faceUp:c.dataset.faceUp==='true',...(c.dataset.faceUp==='true'?{color:c.dataset.color}:{})}))}};
+ const find=(xs,t)=>[...xs].find(c=>token(c)===t);
+ const tail=[];const snapshot=()=>({state:match.state(),boards:Object.fromEntries(Object.entries(boards).map(([owner,b])=>[owner,{phase:b.phase(),turn:b.turn(),deckCount:b.deck.length,deck:b.deck.map(c=>+c.dataset.cardId),hand:[...b.hand.children].map(c=>+c.dataset.cardId),field:[...b.field.children].map(c=>({id:+c.dataset.cardId,rested:c.classList.contains('rested'),power:effects.power(c),canCall:effects.canColorCall(c),enteredThisTurn:+c.dataset.enteredTurn===b.turn()})),stage:[...b.stage.children].map(c=>({id:+c.dataset.cardId,under:effects.underCards(c).map(c=>+c.dataset.cardId)})),set:[...b.set.children].map(c=>+c.dataset.cardId),channelUnder:effects.underCards(b.channel).map(c=>+c.dataset.cardId),log:[...b.log.children].map(c=>+c.dataset.cardId),captured:collected(b),colors:[...b.colorLine.children].map(c=>({color:c.dataset.color,faceUp:c.dataset.faceUp==='true'}))}])),effects:effects.getChoice()&&{kind:effects.getChoice().kind,owner:effects.getChoice().owner,cards:effects.getChoice().cards.map(c=>+c.dataset.cardId)},action:actions.getDecision()&&{kind:actions.getDecision().kind,owner:actions.getDecision().owner}});
+ let steps=0;while(!match.state().winner&&steps++<(diagnostics.maxSteps||3000)){
+  if(diagnostics.trace){tail.push({step:steps,counts:{...counts},snapshot:snapshot()});if(tail.length>80)tail.shift()}
+  const moved=match.step();if(match.state().winner)break;if(nativeOpponent&&moved)continue;
+  const choice=effects.getChoice(),d=actions.getDecision();
+  if(choice){const picked=strategy.effect(observation(choice.owner),{...choice,cards:choice.cards.map(card)});assert.equal(choice.resolve(picked.map(t=>find(choice.cards,t))),true);continue}
+  if(d){const s=observation(d.owner);if(d.kind==='reaction'){const unit=card(d.unit),options=d.options.map((o,i)=>({token:String(i),kind:o.kind,card:card(o.card)}));const picked=strategy.reaction(s,{action:d.action,unit,target:d.target?card(d.target):null,options,probability:strategy.call(observation(d.actor),unit).probability});d.resolve(picked===null?null:d.options[+picked])}else if(d.kind==='color'){let target=find(d.targets,strategy.call(s,card(d.unit)).target)||d.targets.find(c=>c.dataset.faceUp==='true')||d.targets[0];if(target.dataset.faceUp!=='true'){const hidden=d.targets.filter(c=>c.dataset.faceUp!=='true');target=hidden[Math.floor(rngs[d.owner]()*hidden.length)]}d.resolve(target);counts.calls++}else if(d.kind==='battle'){d.resolve();counts.battles++}continue}
+  assert.equal(effects.blocked()||actions.blocked(),false,'unresolved effect');
+  const owner=match.state().active,b=boards[owner],s=observation(owner);
+  if(b.phase()===1){const stage=b.stage.querySelector('img');if(stage&&effects.canActivateMain(owner,stage)&&b.deck.length){effects.activateMain(owner,stage);continue}if(effects.canActivateMain(owner,b.channel)&&b.deck.length>8&&b.log.children.length<20){effects.activateMain(owner,b.channel);continue}const move=strategy.main(s);if(move){const c=find([...b.hand.children,...b.set.children],move.card),costs=move.costs.map(t=>find([...b.hand.children,...b.field.children],t));assert.ok(c&&b.play(c,costs));continue}}
+  else if(b.phase()===2){const move=strategy.action(s);if(move.kind!=='pass'){actions.selectUnit(owner,find(b.field.children,move.unit));if(move.kind==='call')actions.beginColorCall();else actions.selectUnit(other(owner),find(boards[other(owner)].field.children,move.target));assert.ok(move.kind==='battle'||actions.getDecision(),'action must progress');continue}}
+  else if(b.phase()===3&&b.hand.children.length){const chosen=strategy.set?strategy.set(s):!s.set?[...s.hand].sort((a,c)=>strategy.cardPriority(c,s)-strategy.cardPriority(a,s))[0]?.token:null;if(chosen){assert.ok(b.setCard(find(b.hand.children,chosen)));b.advance();continue}}
+  b.advance();
+ }
+ for(const b of Object.values(boards)){assert.ok(b.field.children.length<=5);if(!effects.blocked()){const physical=[...b.hand.children,...b.field.children,...b.log.children,...b.stage.children,...b.set.children,...b.deck,...effects.underCards(b.channel),...[...b.stage.children].flatMap(c=>effects.underCards(c))];assert.equal(physical.length,50);assert.equal(new Set(physical).size,50)}}
+ return {winner:match.state().winner,firstWin:match.state().winner===first,reason:match.state().reason,steps,turns,...counts,...(!match.state().winner||diagnostics.trace?{debug:snapshot(),trace:tail}: {})};
+}
+if(require.main===module){
+ const pairs=Number(process.argv[2]||200),keys=['kuzuha','mito','sasaki'],results=[];
+ for(let a=0;a<keys.length;a++)for(let b=a;b<keys.length;b++){
+  const rows=[];for(let seed=1;seed<=pairs;seed++)for(const first of ['player','opponent'])rows.push({...duel(seed*7919,keys[a],keys[b],first),seed,first});
+  const result={playerDeck:keys[a],opponentDeck:keys[b],games:rows.length,finished:rows.filter(r=>r.winner).length,firstWins:rows.filter(r=>r.winner&&r.firstWin).length,secondWins:rows.filter(r=>r.winner&&!r.firstWin).length,playerFirst:{games:pairs,wins:rows.filter(r=>r.first==='player'&&r.winner==='player').length},opponentFirst:{games:pairs,wins:rows.filter(r=>r.first==='opponent'&&r.winner==='opponent').length},sevenColor:rows.filter(r=>r.reason==='7색 완성').length,deckEmpty:rows.filter(r=>r.reason.startsWith('덱 소진')).length,avgTurns:rows.reduce((n,r)=>n+r.turns,0)/rows.length,rows};results.push(result);console.log(JSON.stringify({...result,rows:undefined}));
+ }
+ const files=['app.js','rules.js','deck-list.js','sasaki-cards.js','mito-cards.js','card-info.js','card-effects.js','action-phase.js','ai-match.js','ai-strategy.js'];
+ fs.writeFileSync('output/turn-order-winrates.json',JSON.stringify({generatedAt:new Date().toISOString(),method:'Same production AI on both sides; same seed paired with first/second swapped; no mulligan; in-memory board adapter; current local rules',pairsPerMatchup:pairs,hashes:Object.fromEntries(files.map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')])),results},null,2));
+}
+module.exports={duel};

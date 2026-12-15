@@ -37,3 +37,26 @@
 PeerJS 라이선스: [MIT](vendor/peerjs-LICENSE.txt)
 
 참고: [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [PeerJS FAQ](https://peerjs.com/client/faq)
+
+## 전체 카드와 덱 분석
+
+- [한국어 카드 목록](docs/all-cards-ko.md)
+- [전체 채널 티어와 덱 구성](docs/all-channel-tier-ko.md)
+- [티어리스트 화면](tier-list.html)
+
+등록된 14개 채널의 합법 카드 풀을 대상으로 초기 탐색과 카드 조합 이전을 통한 추가 탐색을 진행했습니다. 최종 덱은 로비에서 이름 뒤에 ‘최적화 덱’이 붙은 항목으로 선택할 수 있습니다. 기존 스타터는 비교용으로 유지했습니다.
+
+모든 합법 덱을 실제로 대전하거나 전역 최적성을 증명한 결과는 아닙니다. 대전 점수는 현재 엔진과 AI에 의존합니다. 카드 수량, 채널 클래스, 한정 조건과 IRIS ONE 제한을 적용했습니다.
+
+```powershell
+node scripts/legal-decks.cjs
+node scripts/legal-decks.cjs 1002 3
+node scripts/optimize-all-channels.cjs
+node scripts/refine-channel-decks.cjs
+node scripts/compare-optimized-channels.cjs
+node scripts/render-all-channel-report.cjs
+node scripts/render-tier-page.cjs
+node scripts/apply-all-channel-decks.cjs
+```
+
+첫 명령은 채널별 합법 덱 수를 계산합니다. 두 번째 명령은 지정 채널의 덱을 요청한 수만큼 순차 출력합니다. 탐색은 시간이 걸리며 중단 후 각 탐색 명령에 `--resume`을 붙여 저장된 지점부터 이어갈 수 있습니다. 재탐색 전에 기존 결과 폴더를 보관하세요.

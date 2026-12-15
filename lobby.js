@@ -1,5 +1,6 @@
 function createLobbyFlow({match,random=Math.random,onChange=()=>{}}){
-  let mode='ai',stage='ready',dice=null,firstOwner=null,decks={player:'mito',opponent:'kuzuha'};
+  const optimized=typeof GameDeck!=='undefined'&&GameDeck.getDeck('meta-1002');
+  let mode='ai',stage='ready',dice=null,firstOwner=null,decks={player:optimized?'meta-1002':'mito',opponent:optimized?'meta-101':'kuzuha'};
   const state=()=>({mode,stage,dice:dice?{...dice}:null,firstOwner,decks:{...decks}});
   function open(){stage='ready';dice=null;firstOwner=null;match.enterLobby();onChange(state())}
   function setMode(value){if(stage==='match'||!['ai','local'].includes(value))return false;mode=value;stage='ready';dice=null;firstOwner=null;onChange(state());return true}
@@ -15,7 +16,11 @@ function createLobbyFlow({match,random=Math.random,onChange=()=>{}}){
 }
 
 function createGameLobby({match}){
-  for(const owner of ['player','opponent']){const select=document.querySelector('#lobby-deck-'+owner);for(const d of Object.values(GameDeck.decks)){if([...select.options].some(o=>o.value===d.key))continue;const o=document.createElement('option');o.value=d.key;o.textContent=d.name;select.append(o)}}
+  const allDecks=document.querySelector('#lobby-all-decks');
+  function fillChoices(decks={player:'meta-1002',opponent:'meta-101'}){
+    for(const owner of ['player','opponent'])NijiDeckOptions.fill(document.querySelector('#lobby-deck-'+owner),GameDeck,{all:allDecks.checked,selected:decks[owner]});
+  }
+  fillChoices();allDecks.onchange=()=>fillChoices(flow.state().decks);
   const root=document.querySelector('#lobby'),rollButton=document.querySelector('#lobby-roll'),startButton=document.querySelector('#lobby-start');
   let rolling=false,timer=null,epoch=0;
   const pips={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -48,8 +53,8 @@ function createGameLobby({match}){
     document.querySelector('#deck-catalog-title').textContent=`${deck.name} · ${deck.entries.length+1}종 / 메인 50장 + 채널 1장`;grid.replaceChildren();
     for(const entry of [{id:deck.channel,count:1},...deck.entries]){
       const data=CardInfo[entry.id],button=document.createElement('button'),image=document.createElement('img'),name=document.createElement('strong'),stats=document.createElement('span');
-      button.type='button';image.src=GameDeck.imagePath(entry.id);image.alt=data.name;image.draggable=false;name.textContent=`${data.name} ×${entry.count}`;stats.textContent=`${GameDeck.cardCode(entry.id)} · ${data.level===null?'채널':'Lv.'+data.level}`;button.append(image,name,stats);
-      button.onclick=()=>{document.querySelector('#deck-detail-title').textContent=`${data.name} · ${GameDeck.cardCode(entry.id)}`;const img=document.querySelector('#deck-detail-image');img.src=image.src;img.alt=data.name;document.querySelector('#deck-detail-text').textContent=`레벨 ${data.level??'—'} / 파워 ${data.power?.toLocaleString('ko-KR')??'—'} / 컬러 ${data.colors.join(' · ')||'없음'}\n${data.effect}`;detail.showModal()};grid.append(button);
+      button.type='button';image.src=GameDeck.imagePath(entry.id);image.alt=data.name;image.draggable=false;name.textContent=`${data.displayName || data.name} ×${entry.count}`;stats.textContent=`${GameDeck.cardCode(entry.id)} · ${data.level===null?'채널':'Lv.'+data.level}`;button.append(image,name,stats);
+      button.onclick=()=>{document.querySelector('#deck-detail-title').textContent=`${data.displayName || data.name} · ${GameDeck.cardCode(entry.id)}`;const img=document.querySelector('#deck-detail-image');img.src=image.src;img.alt=data.name;document.querySelector('#deck-detail-text').textContent=`레벨 ${data.level??'—'} / 파워 ${data.power?.toLocaleString('ko-KR')??'—'} / 컬러 ${data.colors.join(' · ')||'없음'}\n${data.effect}`;detail.showModal()};grid.append(button);
     }
     catalog.showModal();
   };

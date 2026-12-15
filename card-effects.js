@@ -126,7 +126,8 @@ function createCardEffects(document, info) {
     if(id===110||id===113)enqueue(done=>pickEnemy(owner,'히구치 카에데 · 다음 스타트의 액티브 전환 방지',c=>c.classList.contains('rested')&&(id===113||meta(c).level<=2),(other,target)=>frozen.set(target,other),done));
     if(id===5)enqueue(done=>{
       const cards=b.takeTop(3),increase=cards.reduce((sum,c)=>sum+(meta(c)?.type==='라이버'?meta(c).power:0),0);
-      choose({owner,kind:'bottom',title:`이브라힘 · 3장 공개 / 이번 턴 파워 +${increase.toLocaleString()}`,cards,min:cards.length,max:cards.length,ordered:true,accept:order=>{bottom(owner,order);if(card.parentElement===b.field)modify(card,increase,actor);done()}});
+      for(const c of cards)held.add(c);
+      choose({owner,kind:'bottom',title:`이브라힘 · 3장 공개 / 이번 턴 파워 +${increase.toLocaleString()}`,cards,min:cards.length,max:cards.length,ordered:true,accept:order=>{for(const c of order)held.delete(c);bottom(owner,order);if(card.parentElement===b.field)modify(card,increase,actor);done()}});
     });
     if(id===13&&b.log.children.length>=20)enqueue(done=>{
       const returnCards=()=>choose({owner,kind:'returnLog',title:'쿠즈하 · 로그의 라이버를 최대 2장 덱 아래로',cards:logUnits(owner,c=>meta(c).level<=2),min:0,max:2,ordered:true,optional:true,accept:cards=>{bottom(owner,cards);done()}});

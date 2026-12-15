@@ -1,0 +1,27 @@
+const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const folder='output/kuzuha-optimization',r=JSON.parse(fs.readFileSync(folder+'/report.json','utf8'));
+assert.ok(r.finishedAt);assert.ok(r.gainCI95PP[0]>0,'held-out improvement must exclude zero before applying');
+const selected=r.selected;assert.equal(selected.counts.reduce((a,b)=>a+b,0),50);assert.ok(selected.counts.every(n=>Number.isInteger(n)&&n>=0&&n<=4));assert.equal(r.validation[2].unfinished,0);
+let deck=fs.readFileSync('deck-list.js','utf8');const entries=r.baseline.ids.map((id,i)=>({id,count:selected.counts[i]}));deck=deck.replace(/ const entries=freeze\([^\n]+\);/,` const entries=freeze(${JSON.stringify(entries)});`);assert.ok(deck.includes(JSON.stringify(entries)));fs.writeFileSync('deck-list.js',deck);
+let source=fs.readFileSync('ai-strategy.js','utf8');source=source.replace(/const api=createStrategy\([^\n]*\);api.create=createStrategy;/,`const api=createStrategy(${JSON.stringify(selected.tuning)});api.create=createStrategy;`);assert.ok(source.includes(`const api=createStrategy(${JSON.stringify(selected.tuning)})`));fs.writeFileSync('ai-strategy.js',source);
+const registry=require('../deck-list.js');for(const o of r.baseline.opponents)assert.deepEqual(registry.getDeck(o.key).entries.map(e=>e.count),o.counts);
+const ctx=vm.createContext({});vm.runInContext(fs.readFileSync('card-info.js','utf8'),ctx);const info=vm.runInContext('CardInfo',ctx);
+const pct=x=>(100*x).toFixed(1)+'%',pp=x=>(x>=0?'+':'')+x.toFixed(1),names={mito:'츠키노 미토',sasaki:'사사키 사쿠',kagami:'카가미 하야토'};
+let doc='# 쿠즈하 덱 · 재최적화 결과\n\n확인일: 2026-10-30\n\n';
+doc+=`메인 덱 50장·카드별 0~4장 조건으로 AI 전술과 카드 수량을 함께 탐색했다. 채널 1장과 컬러 7장은 별도다. 다른 세 덱의 수량과 판단은 유지했다. 총 ${r.totalGames.toLocaleString('en-US')}판을 실행했다.\n\n`;
+doc+='## 독립 검증\n\n탐색·선정과 겹치지 않는 500개 시드로 상대마다 선후공과 화면 자리를 모두 교대했다. 각 버전 6,000판, 상대별 2,000판이다. 양쪽에 같은 게임 AI를 사용했고 멀리건은 사용하지 않았다.\n\n|구성|승률|선공 승률|후공 승률|미결|\n|---|---:|---:|---:|---:|\n';
+for(const v of r.validation){const a=v.rows.filter(x=>x.firstFocus),b=v.rows.filter(x=>!x.firstFocus);doc+=`|${{baseline:'기존 덱·기존 전술','policy-only':'기존 덱·선정 전술',optimized:'선정 덱·선정 전술'}[v.version]}|${pct(v.rate)}|${pct(a.filter(x=>x.win===true).length/a.length)}|${pct(b.filter(x=>x.win===true).length/b.length)}|${v.unfinished}|\n`}
+doc+=`\n기존 대비 ${pp(r.gainPP)}%p. 동일 시드를 묶어 5,000회 재표집한 변화의 95% 구간: ${r.gainCI95PP.map(pp).join(' ~ ')}%p.\n\n|상대|기존|선정|변화|\n|---|---:|---:|---:|\n`;
+for(const [key,name] of Object.entries(names)){const before=r.validation[0].rows.filter(x=>x.opponent===key),after=r.validation[2].rows.filter(x=>x.opponent===key),a=before.filter(x=>x.win===true).length/before.length,b=after.filter(x=>x.win===true).length/after.length;doc+=`|${name}|${pct(a)}|${pct(b)}|${pp((b-a)*100)}%p|\n`}
+doc+='\n## 적용한 50장 구성\n\n|카드 번호|카드명|레벨|기존|선정|\n|---|---|---:|---:|---:|\n';let csv='code,name,level,before,after\n';let txt='쿠즈하 스타터 · 재최적화 구성\n\n채널 NJ-SD02-001 1장과 컬러 7장은 별도입니다.\n메인 덱 50장 / 카드별 최대 4장 / 스타터 카드풀 안에서 탐색.\n\n';
+for(let i=0;i<entries.length;i++){const e=entries[i],c=info[e.id],code=registry.cardCode(e.id);doc+=`|${code}|${c.name}|${c.level}|${r.baseline.counts[i]}|${e.count}|\n`;csv+=[code,c.name,c.level,r.baseline.counts[i],e.count].join(',')+'\n';txt+=`${code} · ${c.name} (${c.type}) · Lv.${c.level} · ${e.count}장\n`}
+doc+='\n## 전술과 해석\n\n';doc+=Object.keys(selected.tuning).length?'선정 전술 설정은 원자료의 selected.tuning에 기록했다. 쿠즈하 카드의 공개 정보만으로 판단하며 적 손패·뒷면 컬러는 읽지 않는다.\n':'전술 가중치 변경은 최종 선정에서 기존 판단을 넘지 못해 적용하지 않았다. 실제 적용한 개선은 카드 수량 변경이다.\n';
+if(selected.tuning.battleScale>1)doc+='\n- 이길 수 있는 배틀의 평가를 높여 필드 정리와 SP 콜 연계를 더 적극적으로 비교한다.\n';
+if(selected.tuning.debuffCare>0)doc+='- 파워 감소 이벤트는 배틀 가능한 레스트 대상을 우선하며, 이번 행동으로 연결하기 어려운 파워 감소의 가치를 낮춘다.\n';
+if(selected.tuning.fieldCost<0)doc+='- 필드 유지 자체보다 다음 전개의 가치를 높게 비교해, 필요한 경우 필드 라이버를 비용으로 사용하는 판단을 강화한다.\n';
+if(selected.tuning.cycle)doc+='- 손패 5장·남은 색을 처리할 수 없는 필드에서 정체되면, 세트 페이즈에 기존 세트를 교체해 다음 스타트의 드로우를 준비한다. 턴당 세트 1장 제한은 유지한다.\n';
+if(r.isolationCorrection)doc+='\n초기 전술 비교에서 상대 카드 평가에도 가중치가 공유되는 문제를 수정했다. 최종 전술 선정과 마지막 독립 검증은 쿠즈하를 조종하는 쪽에만 조정이 적용되는 수정본으로 다시 실행했다.\n';
+doc+='\n- 평균 승률은 미토·사사키·카가미를 각각 같은 비중으로 만났을 때다.\n- 현재 AI와 구현된 규칙에서 탐색한 후보 중 선정한 구성이며 가능한 모든 덱·전술의 전역 최적해를 증명한 결과는 아니다.\n- 규칙이나 카드 수치는 승률을 높이기 위해 변경하지 않았다. 과거 승률표는 당시 구성의 기록이다.\n- 세부 규칙의 검증 대기 사항은 기존과 같다. 사람 간 대전이나 공식 대회의 승률이 아니다.\n\n[원자료](../output/kuzuha-optimization/report.json) · [수량 CSV](../output/kuzuha-optimization/deck-counts.csv)\n';
+fs.writeFileSync('docs/kuzuha-optimization-ko.md',doc);fs.writeFileSync(folder+'/deck-counts.csv','\ufeff'+csv);fs.writeFileSync('docs/deck-list-ko.txt',txt+'\n총 50장. 상세 검증: docs/kuzuha-optimization-ko.md\n');
+let html=fs.readFileSync('index.html','utf8');if(!html.includes('href="docs/kuzuha-optimization-ko.md"'))html=html.replace('<a href="docs/kagami-hayato-deck-ko.md"','<a href="docs/kuzuha-optimization-ko.md" download>쿠즈하 재최적화·승률 보기 ↗</a><br><a href="docs/kagami-hayato-deck-ko.md"');html=html.replaceAll('v=kagami-final','v=kuzuha-upgrade');fs.writeFileSync('index.html',html);
+r.appliedAt=new Date().toISOString();r.deployedHashes=Object.fromEntries(['deck-list.js','ai-strategy.js'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')]));fs.writeFileSync(folder+'/report.json',JSON.stringify(r,null,2));console.log(JSON.stringify({applied:entries,tuning:selected.tuning,gainPP:r.gainPP,ci95:r.gainCI95PP}));

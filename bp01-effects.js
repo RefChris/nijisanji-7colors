@@ -81,7 +81,7 @@ function createBP01Effects(a){
   if(k===1052&&(yield* revealThree(o,c)).same){const x=yield* pick(o,c,units(enemy(o)),{kind:'enemy'});if(x)blockBans.set(x,active)}
   if(k===1061&&(yield* discard(o,c)))yield* reveal(o,c);
   if(k===1062){const old=b(o).set.querySelector('img');if(old){returnHand(o,old);const x=yield* pick(o,c,[...b(o).hand.children],{kind:'setSwap'});if(x)set(o,x)}}
-  if(k===1090){const under=stacks.get(c)||[];under.push(...b(o).takeTop(1));stacks.set(c,under);b(o).stage.dataset.underCount=String(under.length);if(under.length>=3){const all=[c,...under];stacks.delete(c);yield* reorder(o,c,all);b(o).stage.dataset.underCount='0';yield* revive(o,c,x=>meta(x).level<=4&&name(x,'リゼ・ヘルエスタ'))}}
+  if(k===1090){const under=stacks.get(c)||[];under.push(...b(o).takeTop(1));stacks.set(c,under);b(o).stage.dataset.underCount=String(under.length);if(under.length>=3){const all=[c,...under];for(const x of under)held.add(x);stacks.delete(c);yield* reorder(o,c,all);b(o).stage.dataset.underCount='0';yield* revive(o,c,x=>meta(x).level<=4&&name(x,'リゼ・ヘルエスタ'))}}
   if(k===1092){const cost=yield* pick(o,c,units(o).filter(x=>name(x,'夜見れな')),{kind:'returnLog'});if(cost){const level=meta(cost).level;a.bottom(o,[cost]);const x=b(o).takeTop(1)[0];if(x){log(o,x);if(isUnit(x)&&meta(x).level===level+1&&shares(cost,x)){summon(o,x,active);yield* flush()}}}}
   if(k===1119){yield* searchTop(o,c,x=>tag(x,'特異性'),{remaining:'top'});const x=yield* pick(o,c,[...b(o).hand.children],{kind:'top'});if(x)a.putTop(o,[x])}
   if(k===1120){a.drawCards(o,1);const x=yield* pick(o,c,[...b(o).hand.children],{kind:'top'});if(x)a.putTop(o,[x])}

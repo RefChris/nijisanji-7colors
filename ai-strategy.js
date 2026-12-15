@@ -4,14 +4,20 @@
   function createStrategy(overrides={}){
   // Only public own cards identify the starter. Tuning never sees hidden cards.
   const tuning={callBoost:0,battleScale:1,coverage:0,logValue:0,reviveValue:0,stageValue:0,fieldCost:0,debuffCare:0,spValue:0,...overrides};
-  const kuzuha=s=>[...(s.hand||[]),...(s.units||[]),...(s.log||[]),...(s.stage?[s.stage]:[])].some(c=>c.id>=2&&c.id<=16);
+  let memo=null;const memoize=(map,key,fn)=>{if(map.has(key))return map.get(key);const v=fn();map.set(key,v);return v};
+  const kuzuhaRaw=s=>[...(s.hand||[]),...(s.units||[]),...(s.log||[]),...(s.stage?[s.stage]:[])].some(c=>c.id>=2&&c.id<=16);
+  const kuzuha=s=>memo?memoize(memo.kuzuha,s,()=>kuzuhaRaw(s)):kuzuhaRaw(s);
   const COLORS=[...'ROYGBIV'];
-  const need=s=>COLORS.filter(c=>!s.captured.includes(c));
+  const needRaw=s=>COLORS.filter(c=>!s.captured.includes(c));
+  const need=s=>memo?memoize(memo.need,s,()=>needRaw(s)):needRaw(s);
   const active=c=>!c.rested;
-  function value(c,s){
+  function value(c,s){if(!memo)return valueRaw(c,s);let m=memo.value.get(s);if(!m){m=new WeakMap();memo.value.set(s,m)}return memoize(m,c,()=>valueRaw(c,s))}
+  function valueRaw(c,s){
     const ownTuning=kuzuha(s);
-    const useful=c.colors.filter(x=>need(s).includes(x)).length;
-    if(c.type==='라이버')return 2.8+Math.max(0,c.power)/2300+useful*.8+([2,102,203,302].includes(c.id)?1.8:0)+([7,111,211,308].includes(c.id)?1.2:0)+(c.id===9?.8:0)+(c.id===104?1.4:0)+([305,309,313].includes(c.id)?1:0)+(c.id===311?.8:0)+(ownTuning?((c.id===7?tuning.spValue:0)+(c.id===11&&s.log.some(x=>x.id===10)?tuning.reviveValue:0)+(c.id===13&&s.log.length>=17?tuning.logValue:0)):0);
+    const useful=c.colors.filter(x=>need(s).includes(x)).length;const devil=s.channel?.id===1002&&c.name==='데비데비 데비루'?(c.id===1019?3.5:2):0;
+    if(c.type==='라이버')return devil+2.8+Math.min(23000,Math.max(0,c.power))/2300+useful*.8+(([2,102,203,302].includes(c.id)||c.effectSupport==='blocker')?1.8:0)+([7,111,211,308].includes(c.id)?1.2:0)+(c.id===9?.8:0)+(c.id===104?1.4:0)+([305,309,313].includes(c.id)?1:0)+(c.id===311?.8:0)+(ownTuning?((c.id===7?tuning.spValue:0)+(c.id===11&&s.log.some(x=>x.id===10)?tuning.reviveValue:0)+(c.id===13&&s.log.length>=17?tuning.logValue:0)):0);
+    if(c.id>=1000&&c.type==='이벤트')return ({1027:s.enemyUnits.some(x=>x.rested)?3:0,1028:s.log.filter(x=>x.type==='라이버'&&['데비데비 데비루','타카미야 리온'].includes(x.name)).length>=1&&s.log.length>=20?6:0,1053:s.enemyUnits.length?5:0,1054:s.enemyUnits.length?4:0,1055:3,1056:3,1057:4,1058:s.enemyUnits.some(x=>x.power<=6000)?6:0,1059:s.enemyUnits.length>=2?15:0,1086:2,1087:s.units.some(x=>x.tags?.includes('学園'))?5:0,1088:s.set?5:0,1117:3}[c.id]??0);
+    if(c.id>=1000&&c.type==='스테이지')return c.id===1029?(s.units.some(x=>x.name==='데비데비 데비루')?5:1):3;
     if(c.id===314)return s.colors.some(c=>!c.faceUp)?1.5:s.log.some(c=>c.type==='라이버'&&c.level<=1&&c.tags?.includes('エンカウンター'))?4:0;
     if(c.id===315)return s.enemyUnits.some(c=>c.level<=5)?6:0;
     if(c.id===316)return s.log.some(c=>c.type==='라이버'&&c.level<=3&&c.tags?.includes('エンカウンター'))?3:1;
@@ -36,7 +42,8 @@
     const probability=possible.length?unit.colors.filter(c=>possible.includes(c)).length/possible.length:0;
     return {target:hidden[0]?.token,probability};
   }
-  function score(s){
+  function score(s){return memo?memoize(memo.score,s,()=>scoreRaw(s)):scoreRaw(s)}
+  function scoreRaw(s){
     let result=(s.information||0)+s.units.reduce((n,c)=>n+value(c,s),0);
     // A field covering every remaining color is worth more than duplicates.
     for(const color of need(s))if(s.units.some(c=>c.colors.includes(color)))result+=2+s.captured.length*2+(kuzuha(s)?tuning.coverage:0);
@@ -63,6 +70,7 @@
       if(card.id===104){const limit=s.ownCaptured.length>=5?2:1,extra=next.hand.filter(c=>c.type==='라이버'&&c.tags?.includes('JK')&&c.level<=limit).sort((a,b)=>value(b,s)-value(a,s))[0];if(extra&&next.units.length<5){next.hand=next.hand.filter(c=>c!==extra);next.units.push({...extra,rested:false})}}
       if(card.id===13&&next.log.length>=20&&next.enemyUnits.length){const t=[...next.enemyUnits].sort((a,b)=>value(b,s)-value(a,s))[0];next.enemyUnits=next.enemyUnits.map(c=>c===t?{...c,power:c.power-4000}:c)}
     }else if(card.type==='스테이지')next.stage=card;
+    else if(card.id>=1000){next.information=(next.information||0)+value(card,s)*1.2}
     else if(card.id===314){if(s.colors.some(c=>!c.faceUp))next.information=(s.information||0)+1.6;if(s.colors.filter(c=>!c.faceUp).length<=1){const revived=next.log.filter(c=>c.type==='라이버'&&c.level<=1&&c.tags?.includes('エンカウンター')).sort((a,b)=>value(b,s)-value(a,s))[0];if(revived){if(next.units.length>=5){const old=[...next.units].sort((a,b)=>value(a,s)-value(b,s))[0];next.units=next.units.filter(c=>c!==old);next.log.push(old)}next.units.push({...revived,rested:true});next.log=next.log.filter(c=>c!==revived)}}}
     else if(card.id===315){const target=next.enemyUnits.filter(c=>c.level<=5).sort((a,b)=>value(b,s)-value(a,s))[0];next.enemyUnits=next.enemyUnits.filter(c=>c!==target)}
     else if(card.id===214){const target=next.enemyUnits.filter(c=>c.level<=5).sort((a,b)=>value(b,s)-value(a,s))[0];next.enemyUnits=next.enemyUnits.filter(c=>c!==target)}
@@ -82,7 +90,7 @@
     const result=[];
     for(const card of [...s.hand,...(s.set?[s.set]:[])]){
       if(requestedToken!==undefined&&card.token!==requestedToken)continue;
-      if(card.id===315&&!s.enemyUnits.some(c=>c.level<=5)||card.id===214&&!s.enemyUnits.some(c=>c.level<=5)||card.type==='스테이지'&&s.stage||card.id===114&&!s.units.length||card.id===115&&!s.enemyUnits.some(c=>c.rested&&c.level<=6)||card.type==='이벤트'&&![114,115,314,315].includes(card.id)&&!s.enemyUnits.length&&!(card.id===15&&s.log.some(c=>[6,7,8].includes(c.id))))continue;
+      if(card.id===315&&!s.enemyUnits.some(c=>c.level<=5)||card.id===214&&!s.enemyUnits.some(c=>c.level<=5)||card.type==='스테이지'&&s.stage||card.id===114&&!s.units.length||card.id===115&&!s.enemyUnits.some(c=>c.rested&&c.level<=6)||card.type==='이벤트'&&card.id<1000&&![114,115,314,315].includes(card.id)&&!s.enemyUnits.length&&!(card.id===15&&s.log.some(c=>[6,7,8].includes(c.id))))continue;
       const resources=[...s.hand,...s.units.filter(c=>c.type==='라이버')].filter(c=>c!==card).sort((a,b)=>{
         const sacrifice=c=>cardPriority(c,s)+(s.units.includes(c)?3:0);
         return sacrifice(a)-sacrifice(b);
@@ -101,13 +109,13 @@
   }
   function action(s){
     let best={kind:'pass',score:.05};const k=kuzuha(s),urgency=8+s.captured.length*1.6+(k?tuning.callBoost:0);
-    const blockers=s.enemyUnits.filter(c=>[2,102,203,302].includes(c.id)&&active(c));
+    const blockers=s.enemyUnits.filter(c=>([2,102,203,302].includes(c.id)||c.effectSupport==='blocker')&&active(c));
     for(const unit of s.units.filter(active)){
-      const reserve=[2,102,203,302].includes(unit.id)&&s.units.filter(c=>[2,102,203,302].includes(c.id)&&active(c)).length===1&&s.enemyUnits.some(active)?2:0;
+      const reserve=[2,102,203,302].includes(unit.id)&&s.units.filter(c=>([2,102,203,302].includes(c.id)||c.effectSupport==='blocker')&&active(c)).length===1&&s.enemyUnits.some(active)?2:0;
       const intercept=blockers.length?Math.min(...blockers.map(b=>unit.power>=b.power?1.1:-value(unit,s))):null;
       const color=call(s,unit);
       if(color.target&&(color.probability||unit.colors.length===0)){const reveal=unit.colors.length===0?1:0;const gain=intercept??color.probability*urgency+reveal-reserve-.6;if(gain>best.score)best={kind:'call',unit:unit.token,target:color.target,score:gain}}
-      for(const target of s.enemyUnits.filter(c=>c.rested&&c.power<=unit.power)){
+      for(const target of s.enemyUnits.filter(c=>unit.canAttack!==false&&c.rested&&c.power<=unit.power)){
         let gain=2+value(target,s)*.7+([7,111,211,308].includes(unit.id)?call(s,unit).probability*urgency:0)+(unit.id===209&&unit.enteredTurn===s.turn?urgency:0)+(unit.id===9&&unit.enteredTurn===s.turn&&s.hand.length?2:0)-reserve;
         if(k)gain*=tuning.battleScale;
         if(blockers.length)gain=intercept;
@@ -130,13 +138,15 @@
   }
   function effect(s,d){
     if(d.kind==='endChannel')return s.units.some(c=>c.rested&&c.level<=1)&&!(s.ownCaptured.length>=6&&!s.units.some(c=>c.id===302&&c.rested))?d.cards.slice(0,1).map(c=>c.token):[];
-    if(d.kind==='reveal')return d.cards.slice(0,1).map(c=>c.token);
+    if(d.kind==='reveal')return d.cards.slice(0,Math.max(1,d.min||1)).map(c=>c.token);
     const ranked=[...d.cards].sort((a,b)=>cardPriority(b,s)-cardPriority(a,s));
-    if(d.kind==='discard')return ranked.slice(-1).map(c=>c.token);
+    if(d.kind==='callCancel'){const devil=d.cards.find(c=>c.id===1019);return (devil?[devil]:ranked.slice(-1)).map(c=>c.token)}
+    if(['discard','costRest','sacrifice'].includes(d.kind))return ranked.slice(-1).map(c=>c.token);
+    if(d.kind==='sumRevive'){const chosen=[];for(const c of ranked)if(chosen.length<2&&!chosen.some(x=>x.name===c.name)&&chosen.reduce((n,x)=>n+x.level,0)+c.level<=4)chosen.push(c);return chosen.map(c=>c.token)}
     if(d.kind==='replace')return ranked.slice(-d.max).map(c=>c.token);
-    if(d.kind==='enemy')return [...d.cards].sort((a,b)=>value(b,s)+(tuning.debuffCare&&d.title?.startsWith('게임 시작')&&b.rested?100:0)-value(a,s)-(tuning.debuffCare&&d.title?.startsWith('게임 시작')&&a.rested?100:0)).slice(0,1).map(c=>c.token);
+    if(d.kind==='enemy')return [...d.cards].sort((a,b)=>value(b,s)+(tuning.debuffCare&&d.title?.startsWith('게임 시작')&&b.rested?100:0)-value(a,s)-(tuning.debuffCare&&d.title?.startsWith('게임 시작')&&a.rested?100:0)).slice(0,Math.max(1,d.min||1)).map(c=>c.token);
     if(d.kind==='buff')return [...d.cards].sort((a,b)=>(b.rested?0:3)+(b.power>=7000?2:0)+value(b,s)-((a.rested?0:3)+(a.power>=7000?2:0)+value(a,s))).slice(0,1).map(c=>c.token);
-    if(d.kind==='returnLog'&&s.log.length-d.max<20&&s.deckCount>8)return [];
+    if(d.kind==='returnLog'&&d.optional&&s.log.length-d.max<20&&s.deckCount>8)return [];
     return ranked.slice(0,d.max).map(c=>c.token);
   }
   function set(s){

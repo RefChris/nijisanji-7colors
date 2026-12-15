@@ -2,7 +2,7 @@ const cardEffects=createCardEffects(document,CardInfo);
 const GameBoards=new Map();
 let matchController=null;
 const actionGame=createActionGame(document,CardInfo,cardEffects);
-cardEffects.setSpecialCallHandler((owner,card,done,actor)=>actionGame.specialColorCall(owner,card,done,actor));
+cardEffects.setSpecialCallHandler((owner,card,done,actor,options)=>actionGame.specialColorCall(owner,card,done,actor,options));
 function initializeBoard(document,playerId='player'){
 let deckKey='kuzuha',ids=GameDeck.createDeck(deckKey);let deck=[...ids],phase=1,serial=0;
 let turn=1,role='first',setUsed=false,mulliganUsed=false,setupOpen=true;
@@ -29,22 +29,22 @@ const paymentView=createDecisionView(document,paymentDialog);
 function cancelPayment(){payment=null;paymentView.close();update()}
 function refreshPayment(){
   if(!payment)return;
-  document.querySelector('#paymentCount').textContent=`${payment.selected.size} / ${payment.level}장 선택`;
-  document.querySelector('#confirmPayment').disabled=payment.selected.size!==payment.level;
+  document.querySelector('#paymentCount').textContent=[...payment.selected].reduce((n,c)=>n+cardEffects.costValue(c,payment.card),0)===payment.selected.size?`${payment.selected.size} / ${payment.level}장 선택`:`${payment.selected.size}장 선택 · 비용 ${[...payment.selected].reduce((n,c)=>n+cardEffects.costValue(c,payment.card),0)} / ${payment.level}`;
+  document.querySelector('#confirmPayment').disabled=!cardEffects.canPay(payment.card,[...payment.selected]);
 }
 function isCostCard(cost,played){return cost!==played&&(cost.parentElement===hand||cost.parentElement===document.querySelector('.field-cards')&&CardInfo[cost.dataset.cardId]?.type==='라이버')}
 function finishPayment(){
   if(!payment)return;
   const {card,origin,level,selected,target,action}=payment;
-  if(phase!==1||card.parentElement!==origin||selected.size!==level||[...selected].some(c=>!isCostCard(c,card))){
+  if(phase!==1||card.parentElement!==origin||!cardEffects.canPay(card,[...selected])||[...selected].some(c=>!isCostCard(c,card))){
     cancelPayment();tell('카드 상태가 바뀌어 플레이를 취소했습니다. 다시 시도하세요.');return;
   }
   if(action==='스테이지 배치'&&target.querySelector('img')){cancelPayment();tell('스테이지 칸이 이미 사용 중입니다.');return}
   const fieldCosts=[...selected].filter(c=>c.parentElement!==hand).length;
-  for(const cost of selected)cardEffects.toLog(playerId,cost);
+  for(const cost of selected)cardEffects.toLog(playerId,cost,{reason:'cost'});
   card.classList.add('placed');card.classList.remove('rested','set-hidden');target.append(card);
   if(action==='라이버 등장')card.dataset.enteredTurn=String(turn);
-  setupOpen=false;payment=null;paymentView.close();update();tell(`${action}: 손패 ${level-fieldCosts}장 · 필드 캐릭터 ${fieldCosts}장으로 비용을 지불했습니다.`);cardEffects.played(playerId,card);
+  setupOpen=false;payment=null;paymentView.close();update();tell(`${action}: 손패 ${selected.size-fieldCosts}장 · 필드 캐릭터 ${fieldCosts}장으로 비용을 지불했습니다.`);cardEffects.played(playerId,card);
 }
 function requestPlay(card,destination){
   if(phase!==1){tell('카드는 메인 페이즈에 플레이할 수 있습니다.');return}
@@ -59,7 +59,7 @@ function requestPlay(card,destination){
   const level=CardLevels[card.dataset.cardId];
   if(!Number.isInteger(level)||level<0){tell('카드 레벨을 확인할 수 없어 플레이하지 않았습니다.');return}
   const candidates=[...hand.children,...document.querySelector('.field-cards').children].filter(c=>isCostCard(c,card));
-  if(candidates.length<level){tell(`레벨 ${level} 비용이 부족합니다. 내릴 카드 외에 손패 또는 필드 캐릭터 ${level}장이 필요합니다.`);return}
+  if(candidates.reduce((n,c)=>n+cardEffects.costValue(c,card),0)<level){tell(`레벨 ${level} 비용이 부족합니다. 내릴 카드 외에 손패 또는 필드 캐릭터 ${level}장이 필요합니다.`);return}
   payment={card,origin,level,selected:new Set(),target,action};
   if(level===0){finishPayment();return}
   document.querySelector('#paymentTitle').textContent=`${card.alt} · 레벨 ${level} 비용`;
@@ -143,7 +143,7 @@ function update(){hand.style.setProperty('--hand-count',String(Math.max(1,hand.c
     if(match.scene==='lobby'||match.winner||match.ending||match.enabled&&playerId==='opponent'||match.active!==playerId)for(const id of ['next','skip','deck','mulligan','activateChannel','activateStage']){const control=document.querySelector('#'+id);if(control)control.disabled=true}
   }
 }
-function makeCard(id){const img=document.createElement('img');img.src=GameDeck.imagePath(id);img.dataset.cardId=id;img.alt=file(id).replace('.png','');img.dataset.owner=playerId;img.id=playerId+'-card-'+(++serial);img.draggable=true;img.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',img.id);e.dataTransfer.effectAllowed='move'});img.addEventListener('dblclick',()=>{if(img.parentElement===hand&&hand.classList.contains('concealed')||img.classList.contains('set-hidden')&&playerId!=='player')return;view(img.src)});img.addEventListener('click',()=>{if(img.parentElement.classList.contains('field-cards'))actionGame.selectUnit(playerId,img)});img.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&img.parentElement.classList.contains('field-cards')){e.preventDefault();actionGame.selectUnit(playerId,img)}});img.tabIndex=0;return img}
+function makeCard(id){const img=document.createElement('img');img.src=GameDeck.imagePath(id);img.dataset.cardId=id;img.alt=file(id).replace('.png','');img.dataset.owner=playerId;img.id=playerId+'-card-'+(++serial);img.draggable=true;img.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',img.id);e.dataTransfer.effectAllowed='move'});img.addEventListener('dblclick',()=>{if(img.parentElement===hand&&hand.classList.contains('concealed')||img.classList.contains('set-hidden')&&playerId!=='player')return;view(img.src)});img.addEventListener('click',()=>{if(img.parentElement.classList.contains('field-cards')){if(phase===1&&cardEffects.canActivateMain(playerId,img))cardEffects.activateMain(playerId,img);else actionGame.selectUnit(playerId,img)}});img.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&img.parentElement.classList.contains('field-cards')){e.preventDefault();actionGame.selectUnit(playerId,img)}});img.tabIndex=0;return img}
 function view(src){const d=document.querySelector('#viewer');d.querySelector('img').src=src;d.showModal()}
 function draw(count){let drawn=0;while(drawn<count&&deck.length){hand.append(makeCard(deck.shift()));drawn++}if(drawn&&deck.length===0)matchController?.noteDeckEmpty(playerId);return drawn}
 document.querySelector('#deck').onclick=()=>{if(payment||actionGame.blocked()||matchController?.state().winner||matchController?.state().ending)return;setupOpen=false;tell(draw(1)?'수동 드로우 1장.':'덱이 비었습니다. 양쪽 니지 에리어의 장수로 승패를 판정합니다.');update()};
@@ -192,9 +192,10 @@ const boardApi={mulligan,field:document.querySelector('.field-cards'),log:docume
   set:document.querySelector('[data-zone="set"]'),role:()=>role,setRole:value=>{document.querySelector('#role').value=value},deckCount:()=>deck.length,advance:()=>advancePhase(),reset,deckKey:()=>deckKey,setDeck:key=>{if(!GameDeck.getDeck(key))return false;deckKey=key;return true},
   suspend:()=>{cancelPayment();document.querySelector('#viewer').close();trashDialog?.close()},
   startTurn:()=>{turn++;setUsed=false;draw(NijiRules.startDraw(hand.children.length));cardEffects.startTurn(playerId);setPhase(1);update()},
-  play:(card,costs)=>{if(payment||actionGame.blocked())return false;requestPlay(card,CardInfo[card.dataset.cardId]?.type==='스테이지'?'stage':'field');if(payment){if(costs.length!==payment.level||new Set(costs).size!==costs.length||costs.some(c=>!c||!isCostCard(c,card))){cancelPayment();return false}payment.selected=new Set(costs);finishPayment()}return card.parentElement!==hand&&card.parentElement!==boardApi.set},
+  play:(card,costs)=>{if(payment||actionGame.blocked())return false;requestPlay(card,CardInfo[card.dataset.cardId]?.type==='스테이지'?'stage':'field');if(payment){if(!cardEffects.canPay(card,costs)||new Set(costs).size!==costs.length||costs.some(c=>!c||!isCostCard(c,card))){cancelPayment();return false}payment.selected=new Set(costs);finishPayment()}return card.parentElement!==hand&&card.parentElement!==boardApi.set},
   setCard:card=>{if(!NijiRules.canSet(phase,setUsed,card?.parentElement===hand))return false;const old=boardApi.set.querySelector('img');if(old)cardEffects.toLog(playerId,old);card.classList.add('placed','set-hidden');card.classList.remove('rested');boardApi.set.append(card);setUsed=true;setupOpen=false;update();return true},
-  takeTop:count=>{const cards=[];while(cards.length<count&&deck.length)cards.push(makeCard(deck.shift()));if(cards.length&&deck.length===0)matchController?.noteDeckEmpty(playerId);update();return cards},
+  takeTop:(count,{peek=false}={})=>{const cards=[];while(cards.length<count&&deck.length)cards.push(makeCard(deck.shift()));if(!peek&&cards.length&&deck.length===0)matchController?.noteDeckEmpty(playerId);update();return cards},
+  putTop:cards=>{for(const card of [...cards].reverse()){deck.unshift(+card.dataset.cardId);card.remove()}update()},shuffle:()=>shuffle(deck),
   putBottom:cards=>{for(const card of cards){deck.push(+card.dataset.cardId);card.remove()}update()}
 };
 actionGame.register(playerId,boardApi);cardEffects.register(playerId,boardApi);

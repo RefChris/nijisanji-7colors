@@ -48,13 +48,14 @@
     const heading = document.createElement('h2');
     heading.textContent = info.name;
     const type = document.createElement('small');
-    type.textContent = `${info.type} · NJ-SD${card.id>=300?'04':card.id>=200?'03':card.id>=100?'01':'02'}-${String(card.id>=300?card.id-300:card.id>=200?card.id-200:card.id>=100?card.id-100:card.id).padStart(3,'0')}`;
+    type.textContent = `${info.type} · ${typeof GameDeck!=='undefined'?GameDeck.cardCode(card.id):info.code||'NJ-SD'+(card.id>=300?'04':card.id>=200?'03':card.id>=100?'01':'02')+'-'+String(card.id%100).padStart(3,'0')}`;
     const stats = document.createElement('dl');
     stats.className = 'tooltip-stats';
     stats.append(row('레벨', info.level === null ? '—' : String(info.level)),
       row('파워', info.power === null ? '—' : Number(card.img.dataset?.effectivePower??info.power).toLocaleString('ko-KR')));
-    const colorRow = row('컬러', info.colors.length ? '' : '없음');
-    for (const code of info.colors) {
+    const currentColors=typeof cardEffects!=='undefined'&&!globalThis.NijiOnline?.active()?cardEffects.colors(card.img):card.img.dataset?.effectiveColors===undefined?info.colors:[...card.img.dataset.effectiveColors];
+    const colorRow = row('컬러', currentColors.length ? '' : '없음');
+    for (const code of currentColors) {
       const chip = document.createElement('span');
       chip.className = 'tooltip-color';
       chip.style.setProperty('--chip-color', colors[code][1]);

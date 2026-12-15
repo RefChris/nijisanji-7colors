@@ -1,6 +1,6 @@
 // Two-player action flow with blocker reactions and queued card effects.
 function createActionGame(document,cardInfo,effects=null){
-  const boards=new Map();let selected=null,pending=null,canCancel=()=>true;
+  const boards=new Map();let selected=null,pending=null,canCancel=()=>true,attackContext=null,specialOptions=null;
   const root=document.body||document.createElement('div');
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
   function button(text,fn){const b=el('button','',text);b.type='button';b.onclick=fn;return b}
@@ -13,8 +13,8 @@ function createActionGame(document,cardInfo,effects=null){
   const decisionView=createDecisionView(document,dialog,()=>{for(const b of boards.values())b.update()});let attackTarget=null;
   dialog.addEventListener('cancel',event=>{event.preventDefault();cancel()});
   function validUnit(owner,card,active=true){const b=boards.get(owner);return !!b&&card?.parentElement===b.field&&info(card)?.type==='라이버'&&(!active||!card.classList.contains('rested'))}
-  function ready(allowRest=false,special=false){const b=selected&&boards.get(selected.owner);return b&&(special||b.phase()===2)&&!b.blocked()&&validUnit(selected.owner,selected.card,!allowRest)}
-  function clearSelection(){if(selected)selected.card.classList.remove('action-selected','action-attacking');if(attackTarget)attackTarget.classList.remove('action-defending');attackTarget=null;selected=null;bar.hidden=true;for(const b of boards.values())b.field.classList.remove('battle-targets')}
+  function ready(allowRest=false,special=false){const b=selected&&boards.get(selected.owner);return b&&(special||b.phase()===2)&&!b.blocked()&&validUnit(selected.owner,selected.card,!(allowRest||selected.committed))}
+  function clearSelection(){if(selected)selected.card.classList.remove('action-selected','action-attacking');if(attackTarget)attackTarget.classList.remove('action-defending');attackTarget=null;selected=null;attackContext=null;specialOptions=null;bar.hidden=true;for(const b of boards.values())b.field.classList.remove('battle-targets')}
   function closeDialog(){pending=null;decisionView.close()}
   function cancel(force=false){if(!force&&(pending?.special||pending?.committed||!canCancel(pending)))return;closeDialog();clearSelection()}
   function positionBar(){if(!selected?.card.getBoundingClientRect)return;const r=selected.card.getBoundingClientRect();bar.style.left=`${Math.max(8,Math.min(r.x+r.width/2-115,(typeof innerWidth==='number'?innerWidth:1280)-238))}px`;bar.style.top=`${r.bottom+6}px`}
@@ -31,9 +31,9 @@ function createActionGame(document,cardInfo,effects=null){
   function availableColors(owner){const b=boards.get(owner);return b?[...b.colorLine.children].filter(c=>b.colors.includes(c)):[]}
   function openColorCall(special=false,after=null,actor=selected?.owner){
     if(!ready(special,special)||pending){after?.();return}
-    const enemyId=enemyOf(selected.owner),enemy=boards.get(enemyId),targets=availableColors(enemyId);
+    const enemyId=enemyOf(selected.owner),enemy=boards.get(enemyId),targets=availableColors(enemyId).filter(c=>!specialOptions?.hiddenOnly||c.dataset.faceUp!=='true');
     if(!enemy||!targets.length){boards.get(selected.owner).tell('컬러 콜 가능한 대상이 없습니다.');after?.();clearSelection();return}
-    pending={actor,kind:'color',owner:selected.owner,enemy:enemyId,unit:selected.card,targets,special,after};
+    pending={actor,kind:'color',owner:selected.owner,enemy:enemyId,unit:selected.card,targets,special,after,committed:!!selected.committed};
     const colorTicket=pending;colorTicket.resolve=target=>{if(pending===colorTicket)resolveColor(enemyId,target)};bar.hidden=true;
     const title=el('h2','',special?'SP 콜 · 상대 컬러 라인':'상대 컬러 라인');
     const help=el('p','',special?'SP 콜은 블로커로 중지할 수 없습니다. 컬러 1장을 선택하세요.':'뒷면 또는 공개된 카드 1장을 선택하세요. 선택하면 유닛이 레스트됩니다.');
@@ -44,11 +44,11 @@ function createActionGame(document,cardInfo,effects=null){
       const image=el('img');image.src=target.querySelector('img').src;image.alt=faceUp?enemy.colorName(target.dataset.color):'컬러 카드 뒷면';image.draggable=false;
       choice.append(image,el('span','',faceUp?enemy.colorName(target.dataset.color):`${index+1}번 · 뒷면`));choices.append(choice);
     }
-    dialog.classList.remove('reaction-view');dialog.replaceChildren(title,help,choices);if(!special)dialog.append(button('취소',()=>cancel()));decisionView.show(title.textContent,{image:selected.card.src,label:`${info(selected.card).name} · ${special?'SP 콜':'컬러 콜'} 진행 중`,detail:`파워 ${power(selected.card).toLocaleString()} · 컬러 ${info(selected.card).colors.join(' / ')||'없음'}`});
+    dialog.classList.remove('reaction-view');dialog.replaceChildren(title,help,choices);if(!special)dialog.append(button('취소',()=>cancel()));decisionView.show(title.textContent,{image:selected.card.src,label:`${info(selected.card).name} · ${special?'SP 콜':'컬러 콜'} 진행 중`,detail:`파워 ${power(selected.card).toLocaleString()} · 컬러 ${(effects?.colors?.(selected.card)||info(selected.card).colors).join(' / ')||'없음'}`});
   }
   function resolveColor(enemyId,target){
-    if(pending?.kind!=='color'||pending.enemy!==enemyId||!ready(!!pending.special,!!pending.special)||!availableColors(enemyId).includes(target)){const after=pending?.after;cancel(true);after?.();return}
-    const attacker=boards.get(selected.owner),defender=boards.get(enemyId),unit=selected.card,matched=info(unit).colors.includes(target.dataset.color),actor=pending.actor||selected.owner,wasBack=target.dataset.faceUp!=='true',after=pending.after;
+    if(pending?.kind!=='color'||pending.enemy!==enemyId||!ready(!!pending.special,!!pending.special)||!availableColors(enemyId).includes(target)||!pending.targets.includes(target)){const after=pending?.after;cancel(true);after?.();return}
+    const attacker=boards.get(selected.owner),defender=boards.get(enemyId),unit=selected.card,matched=(effects?.colors?.(unit)||info(unit).colors).includes(target.dataset.color),actor=pending.actor||selected.owner,wasBack=target.dataset.faceUp!=='true',after=pending.after;
     const slot=defender.niji.children['ROYGBIV'.indexOf(target.dataset.color)];if(matched&&(!slot||slot.querySelector('.color-card'))){cancel(true);after?.();return}
     defender.setColorFace(target,true);unit.classList.add('rested');
     if(matched){slot.append(target);target.setAttribute('aria-label',`${defender.colorName(target.dataset.color)} · 니지 에리어`)}
@@ -57,16 +57,19 @@ function createActionGame(document,cardInfo,effects=null){
     closeDialog();clearSelection();attacker.update();defender.update();attacker.tell(`${message}${count===7?' 7색 완성 · 트리거 처리 후 승리 판정을 확인하세요.':''}`);defender.tell(message,false);
     effects?.channelTrigger(enemyId,target.dataset.color,wasBack,actor);if(matched)effects?.colorCallSucceeded?.(unit.dataset.owner,unit,actor);after?.();
   }
-  function toLog(owner,card,actor){if(effects){effects.toLog(owner,card,{battleActor:actor});return}card.classList.remove('rested','action-selected','set-hidden');card.classList.add('placed');boards.get(owner).log.append(card)}
+  function toLog(owner,card,actor,winner){if(effects){effects.toLog(owner,card,{battleActor:actor,winner});return}card.classList.remove('rested','action-selected','set-hidden');card.classList.add('placed');boards.get(owner).log.append(card)}
   function openBattle(enemyId,target,committed=false){
     if(!ready(committed)||!validUnit(enemyId,target,false)||!target.classList.contains('rested')){cancel(true);return}
       const owner=selected.owner,unit=selected.card,a=power(unit),d=power(target);
       const loseAttacker=a<d,loseDefender=a>=d;
       const message=`배틀 자동 판정 · ${info(unit).name} ${a.toLocaleString()} : ${info(target).name} ${d.toLocaleString()} · ${loseDefender?'방어 유닛':'공격 유닛'} → 트래시${a===d?' (동률 · 방어자 퇴장)':''}`;
       unit.classList.add('rested');closeDialog();clearSelection();
-      if(loseAttacker)toLog(owner,unit,owner);if(loseDefender)toLog(enemyId,target,owner);
-      boards.get(owner).update();boards.get(enemyId).update();boards.get(owner).tell(message);boards.get(enemyId).tell(message,false);
-      if(loseDefender&&!loseAttacker)effects?.wonBattle(owner,unit,owner);if(loseAttacker&&!loseDefender)effects?.wonBattle(enemyId,target,owner);effects?.battleEnded?.(owner,unit,owner);effects?.battleEnded?.(enemyId,target,owner);
+      const finish=prevented=>{const transaction=()=>{
+        if(!prevented){if(loseAttacker)toLog(owner,unit,owner,target);if(loseDefender)toLog(enemyId,target,owner,unit)}
+        boards.get(owner).update();boards.get(enemyId).update();boards.get(owner).tell(message+(prevented?' · 대체 효과로 퇴장 방지':''));boards.get(enemyId).tell(message,false);
+        if(loseDefender&&!loseAttacker)effects?.wonBattle(owner,unit,owner);if(loseAttacker&&!loseDefender)effects?.wonBattle(enemyId,target,owner);effects?.battleEnded?.(owner,unit,owner);effects?.battleEnded?.(enemyId,target,owner);effects?.clearBattle?.();};if(effects?.batch)effects.batch(transaction);else transaction();
+      };
+      if(effects?.battleDefeat)effects.battleDefeat(loseAttacker?owner:enemyId,loseAttacker?unit:target,loseAttacker?target:unit,owner,finish);else finish(false);
   }
   function offerResponses(kind,enemyId,target,proceed){
     const options=effects?.reactions(enemyId,kind,target)||[];if(!options.length){proceed();return}
@@ -84,9 +87,14 @@ function createActionGame(document,cardInfo,effects=null){
     });handlers.set(option,choice.onclick);choice.dataset.ui='reactionChoice';const image=el('img');image.src=option.card.src;image.alt=info(option.card).name;choice.append(image);choices.append(choice)}
     const pass=button('반응하지 않고 진행',()=>{if(pending!==reactionTicket)return;closeDialog();proceed()});reactionTicket.resolve=option=>{if(pending!==reactionTicket)return;if(option===null)pass.onclick();else handlers.get(option)?.()};pass.dataset.ui='passReaction';dialog.replaceChildren(el('h2','','수비 측 반응'),context,el('p','','블로커 또는 수호 효과를 선택하세요. 반응 선택 후 파워를 자동 비교합니다.'),choices,pass);if(canCancel(pending))dialog.append(button('행동 취소',()=>cancel()));decisionView.show('수비 측 반응',{image:attack.src,label:`공격 중 · ${info(attack).name}`,detail:`${kind==='battle'?'배틀':'컬러 콜'} · 파워 ${power(attack).toLocaleString()} · 선택 대기`});
   }
-  function beginColorCall(){if(!ready()||pending||effects?.blocked()||effects?.canColorCall?.(selected.card)===false)return;const other=enemyOf(selected.owner);if(!other){openColorCall();return}offerResponses('color',other,null,()=>openColorCall())}
-  function beginBattle(enemyId,target){if(!ready()||!validUnit(enemyId,target,false)||!target.classList.contains('rested')){boards.get(selected?.owner)?.tell('상대의 레스트 유닛을 선택하세요.');return}offerResponses('battle',enemyId,target,()=>openBattle(enemyId,target))}
-  function specialColorCall(owner,card,done,actor=owner){if(!validUnit(owner,card,false)){done();return}clearSelection();selected={owner,card};card.classList.add('action-selected');openColorCall(true,()=>{clearSelection();done()},actor)}
+  function prepareAction(kind,other,target,proceed){
+    const owner=selected.owner,unit=selected.card;attackContext={actor:owner,unit,target,action:kind};unit.classList.add('action-attacking');
+    const next=({cancelled=false,committed=false}={})=>{if(!selected||selected.card!==unit)return;if(committed){unit.classList.add('rested');selected.committed=true}if(cancelled||!validUnit(owner,unit,false)){effects?.clearBattle?.();cancel(true);boards.get(owner).tell('카드 효과로 행동이 중지되었습니다.');return}proceed()};
+    if(effects?.beforeAction)effects.beforeAction(kind,owner,unit,other,target,next);else next();
+  }
+  function beginColorCall(){if(!ready()||pending||effects?.blocked()||effects?.canColorCall?.(selected.card)===false)return;const other=enemyOf(selected.owner);if(!other){openColorCall();return}prepareAction('color',other,null,()=>offerResponses('color',other,null,()=>openColorCall()))}
+  function beginBattle(enemyId,target){if(effects?.canAttack?.(selected?.card)===false)return;if(!ready()||!validUnit(enemyId,target,false)||!target.classList.contains('rested')){boards.get(selected?.owner)?.tell('상대의 레스트 유닛을 선택하세요.');return}prepareAction('battle',enemyId,target,()=>offerResponses('battle',enemyId,target,()=>openBattle(enemyId,target)))}
+  function specialColorCall(owner,card,done,actor=owner,options=null){if(!validUnit(owner,card,false)){done();return}clearSelection();selected={owner,card};specialOptions=options;card.classList.add('action-selected');openColorCall(true,()=>{clearSelection();done()},actor)}
   document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&!effects?.blocked())cancel()});document.addEventListener?.('scroll',positionBar,true);if(typeof window!=='undefined')window.addEventListener('resize',positionBar);
-  return {register:(owner,b)=>boards.set(owner,b),selectUnit,beginColorCall,resolveColor,cancel,specialColorCall,setCancelPolicy:fn=>{canCancel=fn},getDecision:()=>pending,blocked:()=>!!pending||!!effects?.blocked()};
+  return {register:(owner,b)=>boards.set(owner,b),selectUnit,beginColorCall,resolveColor,cancel,specialColorCall,setCancelPolicy:fn=>{canCancel=fn},getContext:()=>attackContext,getDecision:()=>pending,blocked:()=>!!pending||!!effects?.blocked()};
 }

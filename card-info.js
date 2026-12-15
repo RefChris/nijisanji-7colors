@@ -21,4 +21,4 @@ const CardInfo = Object.freeze(Object.fromEntries(Object.entries({
   14: {name:'게임 시작',type:'이벤트',level:2,power:null,colors:[],effect:'상대의 레벨 5 이하 라이버 1장을 선택하여 이 턴 동안 파워 -10,000.'},
   15: {name:'영웅의 일격',type:'이벤트',level:3,power:null,colors:[],effect:'이 턴 동안 상대 라이버 1장의 파워 -3,000. 그 후 자신의 로그에서 레벨 2 이하인 「엑스 알비오」 라이버 1장을 등장시켜도 됩니다.'},
   16: {name:'흡혈귀의 밤',type:'스테이지',level:2,power:null,colors:[],effect:'[기동 메인 · 턴 1회] 자신의 덱 위에서 1장을 이 카드 아래에 놓습니다. 그 후 이 카드 아래의 카드가 3장 이상이면, 이 카드와 그 카드들을 원하는 순서로 덱 아래에 놓고, 자신의 로그에서 레벨 4 이하인 「쿠즈하」 라이버 1장을 등장시킵니다.'}
-}).map(([id,c])=>[id,{...c,class:c.class||(+id>=300?'stella':+id>=200?'comet':+id>=100?'sol':'luna')}])));
+}).map(([id,c])=>[id,{...c,...(typeof OfficialCardOverrides!=="undefined"?OfficialCardOverrides[id]||{}:{}),class:c.class||(+id>=300?'stella':+id>=200?'comet':+id>=100?'sol':'luna')}])));

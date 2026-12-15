@@ -2,10 +2,10 @@
 // peer ID; others re-elect a directory and re-publish waiting rooms if it leaves.
 // Game state and private cards never pass through this directory.
 function createPublicLobby({PeerCtor=Peer,peerOptions={},connectHost,onRooms=()=>{},onStatus=()=>{},retryMs=1500,heartbeatMs=5000,now=Date.now}={}){
-  const directoryId='niji7-public-lobby-v5',version='niji7-directory-v5';
+  const directoryId='niji7-public-lobby-v6',version='niji7-directory-v6';
   let client=null,leader=null,viewer=null,publisher=null,listing=null,started=false,retry=null,pulse=null,watchdog=null,publicationTimeout=null,ready=false,lastRooms='';
   const records=new Map(),watchers=new Set(),links=new Set();
-  const validCode=x=>typeof x==='string'&&/^[A-HJ-NP-Z2-9]{8}$/.test(x),validDeck=x=>['mito','kuzuha','sasaki','kagami','custom'].includes(x);
+  const validCode=x=>typeof x==='string'&&/^[A-HJ-NP-Z2-9]{8}$/.test(x),validDeck=x=>['mito','kuzuha','sasaki','kagami','debiru','custom'].includes(x);
   const cleanTitle=x=>String(x||'공개 대전방').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,40)||'공개 대전방';
   const send=(c,data)=>{if(c?.open)c.send({version,...data})};
   const status=()=>onStatus({connected:ready,leading:!!leader?.open});

@@ -1,12 +1,12 @@
 function createAIMatch({boards,effects,actions,strategy,info,onChange=()=>{},random=Math.random}){
-  let active='player',on=true,paused=false,winner=null,reason='',deckResult=null,resetting=false,scene='match',preferredDecks=null;const started=new Set(['player']),tokens=new WeakMap();let serial=0,opening=null;
+  let active='player',on=true,paused=false,winner=null,reason='',deckResult=null,resetting=false,scene='match',preferredDecks=null;const started=new Set(['player']),tokens=new WeakMap();let serial=0,opening=null;const mainSeen=new Map();
   const token=c=>{if(!tokens.has(c))tokens.set(c,String(++serial));return tokens.get(c)};
-  const card=c=>{const data=info[c.dataset.cardId];if(!data)return {token:token(c),type:'컬러',colors:[],faceUp:c.dataset.faceUp==='true',...(c.dataset.faceUp==='true'?{color:c.dataset.color}:{})};return {token:token(c),id:+c.dataset.cardId,...data,power:effects.power(c),rested:c.classList.contains('rested'),canCall:effects.canColorCall?.(c)!==false,enteredTurn:+c.dataset.enteredTurn}};
+  const card=c=>{const data=info[c.dataset.cardId];if(!data)return {token:token(c),type:'컬러',colors:[],faceUp:c.dataset.faceUp==='true',...(c.dataset.faceUp==='true'?{color:c.dataset.color}:{})};return {token:token(c),id:+c.dataset.cardId,...data,power:effects.power(c),colors:effects.colors?.(c)||data.colors,canAttack:effects.canAttack?.(c)!==false,rested:c.classList.contains('rested'),canCall:effects.canColorCall?.(c)!==false,enteredTurn:+c.dataset.enteredTurn}};
   const other=owner=>owner==='player'?'opponent':'player';
   const collected=b=>b.colors.filter(c=>c.parentElement!==b.colorLine).map(c=>c.dataset.color);
   function observation(owner){
     const b=boards.get(owner),enemy=boards.get(other(owner));
-    return {turn:b.turn(),hand:[...b.hand.children].map(card),set:b.set.querySelector('img')?card(b.set.querySelector('img')):null,
+    return {channel:card(b.channel),turn:b.turn(),hand:[...b.hand.children].map(card),set:b.set.querySelector('img')?card(b.set.querySelector('img')):null,
       units:[...b.field.children].map(card),enemyUnits:[...enemy.field.children].map(card),stage:b.stage.querySelector('img')?card(b.stage.querySelector('img')):null,
       log:[...b.log.children].map(card),deckCount:b.deckCount(),captured:collected(enemy),ownCaptured:collected(b),
       colors:[...enemy.colorLine.children].filter(c=>enemy.colors.includes(c)).map(c=>({token:token(c),faceUp:c.dataset.faceUp==='true',...(c.dataset.faceUp==='true'?{color:c.dataset.color}:{})}))};
@@ -14,13 +14,13 @@ function createAIMatch({boards,effects,actions,strategy,info,onChange=()=>{},ran
   const find=(list,id)=>[...list].find(c=>token(c)===id);
   function reset(enabled=on,firstOwner='player',decks=preferredDecks,withMulligan=false){
     if(!['player','opponent'].includes(firstOwner))return false;
-    opening=withMulligan?{owner:firstOwner,used:false}:null;scene='match';on=enabled;paused=false;winner=null;reason='';deckResult=null;active=firstOwner;started.clear();started.add(firstOwner);resetting=true;
-    try{for(const [owner,b] of boards){if(decks?.[owner])b.setDeck?.(decks[owner]);b.setRole?.(owner===firstOwner?'first':'second');b.reset()}}finally{resetting=false}onChange(state());return true;
+    mainSeen.clear();opening=withMulligan?{owner:firstOwner,used:false}:null;scene='match';on=enabled;paused=false;winner=null;reason='';deckResult=null;active=firstOwner;started.clear();started.add(firstOwner);resetting=true;
+    try{for(const [owner,b] of boards){if(decks?.[owner])b.setDeck?.(decks[owner]);b.setRole?.(owner===firstOwner?'first':'second');b.reset()}}finally{resetting=false}effects.setTurnOwner?.(firstOwner);onChange(state());return true;
   }
   function enterLobby(){opening=null;scene='lobby';paused=false;actions.cancel(true);for(const [owner,b] of boards){effects.reset(owner);b.suspend?.()}onChange(state())}
   function endTurn(owner){
     if(scene!=='match'||opening||winner||deckResult||owner!==active)return;
-    active=other(owner);const b=boards.get(active);
+    active=other(owner);effects.setTurnOwner?.(active);const b=boards.get(active);
     if(started.has(active))b.startTurn();else started.add(active);
     onChange(state());
   }
@@ -35,11 +35,13 @@ function createAIMatch({boards,effects,actions,strategy,info,onChange=()=>{},ran
   function step(){
     if(scene!=='match'||winner||resetting)return false;
     if(opening){if(!on||opening.owner!=='opponent')return false;const cheap=observation('opponent').hand.filter(c=>c.type==='라이버'&&c.level<=1).length;chooseOpening('opponent',!opening.used&&cheap===0);return true}
-    for(const [owner,b] of boards)if(b.deckCount()===0)noteDeckEmpty(owner);
+    for(const [owner,b] of boards)if(!effects.blocked()&&!actions.blocked()&&b.deckCount()===0)noteDeckEmpty(owner);
+    if(!effects.blocked()&&!actions.blocked()){const board=boards.get(active);if(board.phase()===1&&mainSeen.get(active)!==board.turn()){mainSeen.set(active,board.turn());effects.mainStarted?.(active);if(effects.blocked())return true}}
     if((!on||paused)&&!deckResult){
       if(!effects.blocked()&&!actions.blocked())for(const owner of ['player','opponent'])if(collected(boards.get(other(owner))).length===7){winner=owner;reason='7색 완성';onChange(state());return true}
       return false;
     }
+
     const choice=effects.getChoice();
     if(choice){
       if(choice.owner!=='opponent')return false;
@@ -70,6 +72,7 @@ function createAIMatch({boards,effects,actions,strategy,info,onChange=()=>{},ran
     if(active!=='opponent')return false;
     const b=boards.get('opponent'),s=observation('opponent');
     if(b.phase()===1){
+      const ability=[...b.field.children].find(c=>effects.canActivateMain('opponent',c));if(ability&&b.deckCount()>0){effects.activateMain('opponent',ability);onChange(state());return true}
       const stage=b.stage.querySelector('img');
       if(stage&&effects.canActivateMain('opponent',stage)&&b.deckCount()>0){effects.activateMain('opponent',stage);onChange(state());return true}
       if(effects.canActivateMain('opponent',b.channel)&&b.deckCount()>8&&b.log.children.length<20){effects.activateMain('opponent',b.channel);onChange(state());return true}

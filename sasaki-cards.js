@@ -1,7 +1,7 @@
 // Printed values/effects from the user's NJ-SD03 attachments. 015 was attached twice.
 const SasakiCardInfo=Object.freeze({
 201:{name:'사사키 사쿠',type:'채널',level:null,power:null,colors:[],tags:['ゲーマー','四人','パンダ'],effect:'[상대 턴 중 · 턴 1회] 자신의 라이버가 배틀로 로그에 놓이면 그 라이버를 이 채널 아래에 놓습니다. 아래 카드가 3장 이상이면 원하는 순서로 덱 아래에 놓고 손패가 5장이 되도록 뽑습니다.\n[트리거 · 파랑] 손패가 5장이 되도록 뽑습니다.'},
-202:{name:'사사키 사쿠',type:'라이버',level:0,power:3000,colors:[],tags:['ゲーマー','四人','パンダ'],restriction:'한정: 동일',effect:'[한정: 동일] 이미지의 제한 표기를 등록했습니다. 세부 제한 판정은 확인 대기입니다.'},
+202:{name:'사사키 사쿠',type:'라이버',level:0,power:3000,colors:[],tags:['ゲーマー','四人','パンダ'],restriction:'한정: 동일',effect:'[한정: 동일] 자신의 채널과 공통 태그가 있는 덱에만 넣을 수 있습니다.'},
 203:{name:'사사키 사쿠',type:'라이버',level:1,power:3000,colors:['B'],tags:['ゲーマー','四人','パンダ'],effect:'[블로커] 상대의 공격 또는 컬러 콜 때 이 카드를 레스트하여 그 행동을 중지하고 이 카드와 배틀합니다.'},
 204:{name:'사사키 사쿠',type:'라이버',level:2,power:5000,colors:['R','B'],tags:['ゲーマー','四人','パンダ'],effect:'[등장 시] 이 카드 이외의 자신의 라이버 1장을 선택합니다. 이 턴 동안 파워 +3,000. 원래 파워가 7,000 이상이면 대신 +5,000.'},
 205:{name:'사사키 사쿠',type:'라이버',level:5,power:12000,colors:['R','O','G','B','I'],tags:['ゲーマー','四人','パンダ'],effect:'[등장 시] 로그에서 이 카드와 이름이 같은 레벨 1 이하 라이버 1장을 레스트로 등장시켜도 됩니다. 자신의 니지 에리어가 5장 이상이면 대신 액티브로 등장시킬 수 있습니다.'},

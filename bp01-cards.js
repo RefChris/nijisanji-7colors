@@ -1,4 +1,4 @@
-// Public BP01 card metadata; Japanese printed text preserved without inferred effects.
+// BP01 printed metadata; official cross-checks are in official-card-overrides.js.
 const BP01CardInfo=Object.freeze({
   "1001": {
     "id": 1001,
@@ -28,7 +28,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2114990530849640790"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1002": {
     "id": 1002,
@@ -58,7 +58,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2123687848591474915"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1003": {
     "id": 1003,
@@ -88,7 +88,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2116085239969947715"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1004": {
     "id": 1004,
@@ -179,7 +179,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2116364587260145947"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1007": {
     "id": 1007,
@@ -212,7 +212,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2130871734027079936"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1008": {
     "id": 1008,
@@ -244,7 +244,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2115715306190705070"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1009": {
     "id": 1009,
@@ -277,7 +277,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2116002206004683242"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1010": {
     "id": 1010,
@@ -301,7 +301,7 @@ const BP01CardInfo=Object.freeze({
       "益荒男",
       "Brown"
     ],
-    "restriction": "―",
+    "restriction": "限定：同じ#（チャンネルがこのカードと同じタグを持つデッキのみ）",
     "officialPosts": [],
     "irisOne": false,
     "effectSupport": "base"
@@ -333,7 +333,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2125499785633538554"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1013": {
     "id": 1013,
@@ -363,7 +363,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2124050222238355627"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1014": {
     "id": 1014,
@@ -394,7 +394,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2125424277520613852"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1015": {
     "id": 1015,
@@ -426,7 +426,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2124775001199091760"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1016": {
     "id": 1016,
@@ -458,7 +458,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2116802467216412716"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1017": {
     "id": 1017,
@@ -556,7 +556,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2124699515018260683"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1020": {
     "id": 1020,
@@ -589,7 +589,7 @@ const BP01CardInfo=Object.freeze({
     "restriction": "―",
     "officialPosts": [],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1021": {
     "id": 1021,
@@ -622,7 +622,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2116077698871374178"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1022": {
     "id": 1022,
@@ -687,7 +687,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2116009728287580337"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1024": {
     "id": 1024,
@@ -781,7 +781,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2125069439016325474"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1027": {
     "id": 1027,
@@ -810,7 +810,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2125137394311835755"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1028": {
     "id": 1028,
@@ -838,7 +838,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2124420160815870311"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1029": {
     "id": 1029,
@@ -867,7 +867,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2125507313482223707"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1030": {
     "id": 1030,
@@ -894,7 +894,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2115368024245145652"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1031": {
     "id": 1031,
@@ -924,7 +924,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2125862173700448643"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1032": {
     "id": 1032,
@@ -956,7 +956,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2117164859603472753"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1033": {
     "id": 1033,
@@ -987,7 +987,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2117534792401248363"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1034": {
     "id": 1034,
@@ -1053,7 +1053,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2118614412978466963"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1036": {
     "id": 1036,
@@ -1086,7 +1086,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126949330263363983"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1037": {
     "id": 1037,
@@ -1155,7 +1155,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126149066451288361"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1039": {
     "id": 1039,
@@ -1191,7 +1191,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126586946030063993"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1040": {
     "id": 1040,
@@ -1226,7 +1226,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2127311722751152365"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1041": {
     "id": 1041,
@@ -1259,7 +1259,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2117451751951655163"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1042": {
     "id": 1042,
@@ -1332,7 +1332,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2117889636806824069"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1044": {
     "id": 1044,
@@ -1404,7 +1404,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2127598622107897905"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1046": {
     "id": 1046,
@@ -1436,7 +1436,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2127606158177468894"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1047": {
     "id": 1047,
@@ -1468,7 +1468,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126873838738948228"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1048": {
     "id": 1048,
@@ -1502,7 +1502,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126224559481438687"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1049": {
     "id": 1049,
@@ -1536,7 +1536,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2127674109421342853"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1050": {
     "id": 1050,
@@ -1573,7 +1573,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2127681653854413035"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1051": {
     "id": 1051,
@@ -1605,7 +1605,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126881379623522406"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1052": {
     "id": 1052,
@@ -1639,7 +1639,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126232103461462197"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1053": {
     "id": 1053,
@@ -1668,7 +1668,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2117542344514048150"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1054": {
     "id": 1054,
@@ -1699,7 +1699,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2118176529742237914"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1055": {
     "id": 1055,
@@ -1730,7 +1730,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2117527242695999834"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1056": {
     "id": 1056,
@@ -1758,7 +1758,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126956877347221687"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1057": {
     "id": 1057,
@@ -1787,7 +1787,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2118984341481218235"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1058": {
     "id": 1058,
@@ -1817,7 +1817,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2126239696334594427"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1059": {
     "id": 1059,
@@ -1848,7 +1848,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2118252027449053554"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1060": {
     "id": 1060,
@@ -1875,7 +1875,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2125869714513760583"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1061": {
     "id": 1061,
@@ -1903,7 +1903,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2119339180992131221"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1062": {
     "id": 1062,
@@ -1932,7 +1932,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2128036499744788803"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1063": {
     "id": 1063,
@@ -1962,7 +1962,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2129048160152813720"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1064": {
     "id": 1064,
@@ -2024,7 +2024,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2129410546009268519"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1066": {
     "id": 1066,
@@ -2057,7 +2057,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2129848435532824828"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1067": {
     "id": 1067,
@@ -2086,7 +2086,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2119633620763918399"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1068": {
     "id": 1068,
@@ -2117,7 +2117,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2120063966533832968"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1069": {
     "id": 1069,
@@ -2236,7 +2236,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2120426354533613572"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1073": {
     "id": 1073,
@@ -2265,7 +2265,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2119626079946342464"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1074": {
     "id": 1074,
@@ -2296,7 +2296,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121083160960422187"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1075": {
     "id": 1075,
@@ -2327,7 +2327,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121075620847464749"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1076": {
     "id": 1076,
@@ -2356,7 +2356,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2119709118210687217"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1077": {
     "id": 1077,
@@ -2416,7 +2416,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2120788739937153394"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1079": {
     "id": 1079,
@@ -2446,7 +2446,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2129123654286143712"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1080": {
     "id": 1080,
@@ -2509,7 +2509,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2129486041841352919"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1082": {
     "id": 1082,
@@ -2569,7 +2569,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2128398890634530904"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1084": {
     "id": 1084,
@@ -2641,7 +2641,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2128761271285862899"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1086": {
     "id": 1086,
@@ -2666,7 +2666,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2129131204108853672"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1087": {
     "id": 1087,
@@ -2693,7 +2693,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121173767590404270"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1088": {
     "id": 1088,
@@ -2721,7 +2721,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2128323377832284602"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1089": {
     "id": 1089,
@@ -2748,7 +2748,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2119716681757180160"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1090": {
     "id": 1090,
@@ -2776,7 +2776,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2128413979794137371"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1091": {
     "id": 1091,
@@ -2804,7 +2804,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121513509041431018"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1092": {
     "id": 1092,
@@ -2836,7 +2836,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2130210819153817716"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1093": {
     "id": 1093,
@@ -2935,7 +2935,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2131660368154149148"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1096": {
     "id": 1096,
@@ -2992,7 +2992,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121800401771274248"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1098": {
     "id": 1098,
@@ -3057,7 +3057,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2123249963773915477"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1100": {
     "id": 1100,
@@ -3090,7 +3090,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2131297982318596354"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1101": {
     "id": 1101,
@@ -3119,7 +3119,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2122608220959391798"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1102": {
     "id": 1102,
@@ -3148,7 +3148,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2123257502905385053"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1103": {
     "id": 1103,
@@ -3178,7 +3178,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121883441696575621"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1104": {
     "id": 1104,
@@ -3211,7 +3211,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2122238290048987355"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1105": {
     "id": 1105,
@@ -3240,7 +3240,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2122615780479312096"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1106": {
     "id": 1106,
@@ -3269,7 +3269,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2123325454119846090"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1107": {
     "id": 1107,
@@ -3299,7 +3299,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121875897288622362"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1108": {
     "id": 1108,
@@ -3331,7 +3331,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2122963065616609583"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1109": {
     "id": 1109,
@@ -3366,7 +3366,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2130573207581405584"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1110": {
     "id": 1110,
@@ -3395,7 +3395,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2132030303875276838"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1111": {
     "id": 1111,
@@ -3458,7 +3458,7 @@ const BP01CardInfo=Object.freeze({
     "restriction": "―",
     "officialPosts": [],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1114": {
     "id": 1114,
@@ -3492,7 +3492,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2130505258078241022"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1115": {
     "id": 1115,
@@ -3527,7 +3527,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2130935592590672218"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1116": {
     "id": 1116,
@@ -3597,7 +3597,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2131305528441872762"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1119": {
     "id": 1119,
@@ -3624,7 +3624,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2121890998427230330"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1120": {
     "id": 1120,
@@ -3655,7 +3655,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2130497709094449436"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1121": {
     "id": 1121,
@@ -3683,7 +3683,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2132385149958668629"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1122": {
     "id": 1122,
@@ -3712,7 +3712,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2130635068561658182"
     ],
     "irisOne": false,
-    "effectSupport": "manual"
+    "effectSupport": "full"
   },
   "1123": {
     "id": 1123,
@@ -3735,7 +3735,7 @@ const BP01CardInfo=Object.freeze({
     "rarity": "IO",
     "power": 10000,
     "effectOriginal": "―（使用制限：IRIS ONE）",
-    "effect": "―（使用制限：IRIS ONE）",
+    "effect": "효과 없음 · IRIS ONE (덱 전체 1장 제한)",
     "image": "output/cards/NJ-BP01/NJ-BP01-123.jpg",
     "imageSource": "https://nijinana-portal.com/assets/img/cards/nj-bp01-123.jpg",
     "source": "https://nijinana-portal.com/cards/nj-bp01-123.html",
@@ -3749,7 +3749,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2117944974553817437"
     ],
     "irisOne": true,
-    "effectSupport": "manual"
+    "effectSupport": "base"
   },
   "1124": {
     "id": 1124,
@@ -3772,7 +3772,7 @@ const BP01CardInfo=Object.freeze({
     "rarity": "IO",
     "power": 10000,
     "effectOriginal": "―（使用制限：IRIS ONE）",
-    "effect": "―（使用制限：IRIS ONE）",
+    "effect": "효과 없음 · IRIS ONE (덱 전체 1장 제한)",
     "image": "output/cards/NJ-BP01/NJ-BP01-124.jpg",
     "imageSource": "https://nijinana-portal.com/assets/img/cards/nj-bp01-124.jpg",
     "source": "https://nijinana-portal.com/cards/nj-bp01-124.html",
@@ -3787,7 +3787,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2127689213521060137"
     ],
     "irisOne": true,
-    "effectSupport": "manual"
+    "effectSupport": "base"
   },
   "1125": {
     "id": 1125,
@@ -3810,7 +3810,7 @@ const BP01CardInfo=Object.freeze({
     "rarity": "IO",
     "power": 10000,
     "effectOriginal": "―（使用制限：IRIS ONE）",
-    "effect": "―（使用制限：IRIS ONE）",
+    "effect": "효과 없음 · IRIS ONE (덱 전체 1장 제한)",
     "image": "output/cards/NJ-BP01/NJ-BP01-125.jpg",
     "imageSource": "https://nijinana-portal.com/assets/img/cards/nj-bp01-125.jpg",
     "source": "https://nijinana-portal.com/cards/nj-bp01-125.html",
@@ -3823,7 +3823,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2128768817430229328"
     ],
     "irisOne": true,
-    "effectSupport": "manual"
+    "effectSupport": "base"
   },
   "1126": {
     "id": 1126,
@@ -3846,7 +3846,7 @@ const BP01CardInfo=Object.freeze({
     "rarity": "IO",
     "power": 10000,
     "effectOriginal": "―（使用制限：IRIS ONE）",
-    "effect": "―（使用制限：IRIS ONE）",
+    "effect": "효과 없음 · IRIS ONE (덱 전체 1장 제한)",
     "image": "output/cards/NJ-BP01/NJ-BP01-126.jpg",
     "imageSource": "https://nijinana-portal.com/assets/img/cards/nj-bp01-126.jpg",
     "source": "https://nijinana-portal.com/cards/nj-bp01-126.html",
@@ -3858,7 +3858,7 @@ const BP01CardInfo=Object.freeze({
       "https://x.com/NIJISANJI7CCG/status/2123332997688746239"
     ],
     "irisOne": true,
-    "effectSupport": "manual"
+    "effectSupport": "base"
   }
 });
 if(typeof module!=="undefined"&&module.exports)module.exports=BP01CardInfo;

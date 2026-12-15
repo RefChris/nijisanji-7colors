@@ -112,6 +112,7 @@ function createCardEffects(document, info) {
   }
   function entered(owner,card,actor=owner){
     const id=+card.dataset.cardId,b=boards.get(owner);
+    if(id>=1000&&meta(card).effectSupport==='manual')b.tell(meta(card).name+' · 복합 효과 자동 처리 준비 중. 카드 원문을 확인하세요.');
     if([4,108,204,307].includes(id))enqueue(done=>choose({owner,kind:'buff',title:`${meta(card).name} · 등장 시 파워 증가`,cards:units(owner).filter(c=>c!==card),accept:cards=>{if(cards[0])modify(cards[0],meta(cards[0]).power>=7000?5000:3000,actor);done()}}));
     if(id===312)enqueue(done=>revealOther(owner,actor,()=>revealOther(enemy(owner),actor,done)));
     if(id===205)enqueue(done=>choose({owner,title:'사사키 사쿠 · 같은 이름의 라이버 부활',cards:logUnits(owner,c=>meta(c).name===meta(card).name&&meta(c).level<=1),optional:true,accept:cards=>{if(cards[0])summon(owner,cards[0],actor,{rested:b.colors.filter(c=>c.parentElement!==b.colorLine).length<5});done()}}));
@@ -144,7 +145,7 @@ function createCardEffects(document, info) {
   function canActivateMain(owner,source){
     const b=boards.get(owner);if(!b||!source||b.phase()!==1||b.blocked())return false;
     const id=+source.dataset.cardId;
-    const valid=source===b.channel&&![101,201,301].includes(id)||([16,116,216].includes(id)&&source.parentElement===b.stage&&(id!==116||units(owner).filter(c=>meta(c).tags?.includes('JK')).length>=3)&&(id!==216||b.hand.children.length>0));
+    const valid=source===b.channel&&id<1000&&![101,201,301].includes(id)||([16,116,216].includes(id)&&source.parentElement===b.stage&&(id!==116||units(owner).filter(c=>meta(c).tags?.includes('JK')).length>=3)&&(id!==216||b.hand.children.length>0));
     return valid&&usedMain.get(source)!==`${owner}:${b.turn()}`;
   }
   function activateMain(owner,source){
@@ -168,7 +169,7 @@ function createCardEffects(document, info) {
     });
   }
   function channelTrigger(owner,color,newlyRevealed,actor=enemy(owner)){
-    if(actor===owner)return;
+    if(actor===owner||+boards.get(owner)?.channel?.dataset.cardId>=1000)return;
     if(+boards.get(owner)?.channel?.dataset.cardId===301){if(newlyRevealed&&['O','I'].includes(color))enqueue(done=>revealOther(owner,actor,done));return}
     if(+boards.get(owner)?.channel?.dataset.cardId===201){if(newlyRevealed&&color==='B')enqueue(done=>{drawCards(owner,Math.max(0,5-boards.get(owner).hand.children.length));done()});return}
     if(+boards.get(owner)?.channel?.dataset.cardId===101){if(newlyRevealed&&['R','G'].includes(color))enqueue(done=>pickEnemy(owner,'츠키노 미토 채널 · 이번 턴 컬러 콜 금지',()=>true,(other,target)=>callBans.set(target,other),done));return}
@@ -181,7 +182,7 @@ function createCardEffects(document, info) {
   }
   function wonBattle(owner,card,actor){
     if(card.parentElement!==boards.get(owner).field)return;
-    if([7,111,211,308].includes(+card.dataset.cardId))enqueue(done=>{if(card.parentElement===boards.get(owner).field&&specialCall)specialCall(owner,card,done,actor);else done()});
+    if([7,111,211,308].includes(+card.dataset.cardId)||meta(card)?.effectSupport==='sp-call')enqueue(done=>{if(card.parentElement===boards.get(owner).field&&specialCall)specialCall(owner,card,done,actor);else done()});
     const b=boards.get(owner),channel=b.channel,winToken=`${owner}:${b.turn()}`;
     if(+channel?.dataset.cardId===101&&actor===owner&&usedWins.get(channel)!==winToken){usedWins.set(channel,winToken);enqueue(done=>{const other=enemy(owner),targetBoard=boards.get(other);choose({owner,kind:'reveal',title:'츠키노 미토 채널 · 상대 컬러 1장 공개',cards:targetBoard?[...targetBoard.colorLine.children].filter(c=>targetBoard.colors.includes(c)&&c.dataset.faceUp!=='true'):[],accept:cards=>{if(cards[0]){targetBoard.setColorFace(cards[0],true);channelTrigger(other,cards[0].dataset.color,true)}done()}})})}
     if(+card.dataset.cardId===9&&actor===owner&&+card.dataset.enteredTurn===boards.get(owner).turn())enqueue(done=>{
@@ -192,7 +193,7 @@ function createCardEffects(document, info) {
   }
   function reactions(defender,kind,target){
     return units(defender).flatMap(card=>{
-      if([2,102,203,302].includes(+card.dataset.cardId)&&!card.classList.contains('rested'))return [{kind:'block',card,label:'블로커 · 이 유닛과 배틀'}];
+      if(([2,102,203,302].includes(+card.dataset.cardId)||meta(card)?.effectSupport==='blocker')&&!card.classList.contains('rested'))return [{kind:'block',card,label:'블로커 · 이 유닛과 배틀'}];
       if(kind==='battle'&&+card.dataset.cardId===6&&card.classList.contains('rested')&&meta(target)?.name!=='엑스 알비오')return [{kind:'protect',card,label:'수호 · 로그로 보내 배틀 중지'}];
       return [];
     });

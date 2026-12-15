@@ -1,0 +1,19 @@
+(function(root){
+ const classOf=c=>c?.class||null;
+ function validate(deck,info){
+  const errors=[],channel=info[deck?.channel];
+  if(!channel||channel.type!=='채널')errors.push('채널 1장을 선택하세요.');
+  if(!Array.isArray(deck?.entries)||deck.entries.length>200)return {valid:false,errors:['잘못된 덱 파일입니다.'],total:0,manual:0};
+  const allowed=(classOf(channel)||'').split(' '),seen=new Set();let total=0,iris=0,manual=channel?.effectSupport==='manual'?1:0;
+  for(const entry of deck.entries){const c=info[entry.id];if(!Number.isSafeInteger(entry.id)||seen.has(entry.id)){errors.push('중복되거나 잘못된 카드 번호입니다.');continue}seen.add(entry.id);
+   if(!Number.isInteger(entry.count)||entry.count<0||entry.count>4){errors.push('각 카드는 0~4장까지 넣을 수 있습니다.');continue}total+=entry.count;if(!entry.count)continue;
+   if(!c||c.type==='채널'){errors.push('메인 덱에는 라이버·이벤트·스테이지만 넣을 수 있습니다.');continue}
+   if(channel&&classOf(c)&&!classOf(c).split(' ').some(x=>allowed.includes(x)))errors.push(`${c.name}: 채널과 클래스가 다릅니다.`);
+   if(c.irisOne)iris+=entry.count;if(c.effectSupport==='manual')manual+=entry.count;
+  }
+  if(total!==50)errors.push(`메인 덱은 50장이어야 합니다. (현재 ${total}장)`);if(iris>1)errors.push('IRIS ONE은 덱 전체에서 최대 1장입니다.');
+  return {valid:errors.length===0,errors:[...new Set(errors)],total,iris,manual};
+ }
+ function normalize(deck,info){const result=validate(deck,info);if(!result.valid)throw Error(result.errors.join('\n'));return {name:String(deck.name||'나의 덱').trim().slice(0,50)||'나의 덱',channel:deck.channel,entries:deck.entries.filter(e=>e.count>0).map(e=>({id:e.id,count:e.count})).sort((a,b)=>a.id-b.id)}}
+ const api=Object.freeze({validate,normalize});if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DeckBuilderCore=api;
+})(globalThis);

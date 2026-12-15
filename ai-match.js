@@ -105,7 +105,7 @@ else if(typeof GameBoards!=='undefined'&&GameBoards.size===2){
     const redraw=document.createElement('button'),keep=document.createElement('button');redraw.textContent='전체 다시 뽑기 (1회)';redraw.disabled=s.opening.used;redraw.onclick=()=>matchController.chooseOpening(owner,true);keep.textContent=s.opening.used?'이 패로 확정':'이 패로 시작';keep.onclick=()=>matchController.chooseOpening(owner,false);openingDialog.replaceChildren(title,hint,cards,redraw,keep);openingDialog.showModal();
   }
   function render(s){
-    const inLobby=s.scene==='lobby';document.body.dataset.screen=inLobby?'lobby':'match';
+    const inLobby=s.scene==='lobby';const support=document.querySelector('#bp01-support-note');if(support)support.hidden=inLobby||![...GameBoards.values()].some(b=>{const d=GameDeck.getDeck(b.deckKey());return [d.channel,...d.entries.filter(e=>e.count).map(e=>e.id)].some(id=>CardInfo[id]?.effectSupport==='manual')});document.body.dataset.screen=inLobby?'lobby':'match';
     for(const element of document.querySelectorAll('body>header,body>main,body>.card-inspector')){element.inert=inLobby;element.setAttribute('aria-hidden',String(inLobby))}
     status.textContent=s.opening?'시작 패 확인 · 양쪽 확정 후 대전 시작':s.winner?(s.winner==='player'?'승리!':s.enabled?'AI 승리':'상대 승리')+' · '+s.reason:s.ending?'덱 소진 · 판정 처리 중':!s.enabled?(s.active==='player'?'플레이어 1 턴':'플레이어 2 턴'):s.paused?'AI 일시정지':s.active==='opponent'?'AI가 판단 중…':'내 턴 · 중급 AI';
     status.setAttribute('role','status');pause.hidden=!s.enabled;pause.textContent=s.paused?'AI 재개':'AI 일시정지';pause.disabled=!!s.winner;

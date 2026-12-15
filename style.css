@@ -299,3 +299,7 @@ body[data-screen="lobby"]>header,body[data-screen="lobby"]>main,body[data-screen
 @media(max-width:760px){.ai-advice{margin:8px 6px 0;padding:8px;font-size:10px}.ai-advice strong{font-size:12px}.ai-controls{flex-wrap:wrap;justify-content:flex-end}#ai-status{max-width:95px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ai-advice-inline ul{display:block}}
 
 .mulligan-dialog{width:min(1000px,92vw);max-height:90vh;background:#12232e;color:#e4f3fa;border:1px solid #658798;border-radius:12px;padding:24px}.mulligan-cards{display:flex;gap:10px;overflow:auto;padding:12px 0 24px}.mulligan-cards img{width:clamp(100px,12vw,145px);height:auto;object-fit:contain;border-radius:6px}.mulligan-dialog button{padding:12px 18px;margin-right:12px}.mulligan-dialog::backdrop{background:#000a}
+
+.library-links{display:flex;gap:10px;margin:18px 0}.library-links a{padding:10px 14px;color:#a8e7d4;border:1px solid #426879;border-radius:8px;text-decoration:none}
+
+.bp01-support-note{position:fixed;bottom:8px;right:14px;z-index:90;padding:7px 12px;background:#302c22e8;border:1px solid #857044;color:#e2c68b;border-radius:7px;font-size:10px;max-width:360px}.bp01-support-note[hidden]{display:none}

@@ -9,12 +9,13 @@ function createLobbyFlow({match,random=Math.random,onChange=()=>{}}){
     firstOwner=dice.player===dice.opponent?null:dice.player>dice.opponent?'player':'opponent';
     stage=firstOwner?'result':'tie';onChange(state());return true;
   }
-  function setDeck(owner,key){if(stage==='match'||!['player','opponent'].includes(owner)||!['kuzuha','mito','sasaki','kagami'].includes(key))return false;decks[owner]=key;stage='ready';dice=null;firstOwner=null;onChange(state());return true}
+  function setDeck(owner,key){if(stage==='match'||!['player','opponent'].includes(owner)||!(typeof GameDeck!=='undefined'?GameDeck.getDeck(key):['kuzuha','mito','sasaki','kagami'].includes(key)))return false;decks[owner]=key;stage='ready';dice=null;firstOwner=null;onChange(state());return true}
   function start(){if(stage!=='result'||!firstOwner)return false;stage='match';match.setDecks?.(decks);match.reset(mode==='ai',firstOwner,undefined,true);onChange(state());return true}
   return {open,setMode,setDeck,roll,start,state};
 }
 
 function createGameLobby({match}){
+  for(const owner of ['player','opponent']){const select=document.querySelector('#lobby-deck-'+owner);for(const d of Object.values(GameDeck.decks)){if([...select.options].some(o=>o.value===d.key))continue;const o=document.createElement('option');o.value=d.key;o.textContent=d.name;select.append(o)}}
   const root=document.querySelector('#lobby'),rollButton=document.querySelector('#lobby-roll'),startButton=document.querySelector('#lobby-start');
   let rolling=false,timer=null,epoch=0;
   const pips={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};

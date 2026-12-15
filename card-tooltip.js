@@ -20,7 +20,7 @@
     const img = target.closest?.('img');
     if (!img || (inspector && img.closest('#card-inspector')) || img.closest('.concealed') || img.closest('.set-hidden')&&img.dataset?.owner!=='player') return null;
     const match = (img.getAttribute('src') || '').match(/NJ-SD(01|02|03|04)-(\d{3})\.png(?:\?.*)?$/);
-    const id=match?(match[1]==='04'?300:match[1]==='03'?200:match[1]==='01'?100:0)+Number(match[2]):null;return id&&CardInfo[id]?{img,id}:null;
+    const id=img.dataset?.cardId&&CardInfo[img.dataset.cardId]?+img.dataset.cardId:match?(match[1]==='04'?300:match[1]==='03'?200:match[1]==='01'?100:0)+Number(match[2]):null;return id&&CardInfo[id]?{img,id}:null;
   }
 
   function hide() {

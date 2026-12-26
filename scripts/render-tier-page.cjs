@@ -20,6 +20,7 @@ fs.writeFileSync('tier-list.html',`<!doctype html>
 <title>7colors · 전체 덱 티어리스트</title><link rel="icon" href="output/card-back.svg" type="image/svg+xml"><link rel="stylesheet" href="theme.css?v=palette-1"><link rel="stylesheet" href="tier.css?v=palette-1"><link rel="stylesheet" href="dark.css?v=1"></head><body><header><a href="./">7colors</a><a href="cards.html">카드 목록</a><a href="./">대전하기</a></header>
 <main><div class="intro"><h1>전체 덱 티어리스트</h1><p>14개 채널의 선정 덱을 동일한 AI로 비교했습니다. 상대별 48판, 총 4,368판의 별도 대전 결과입니다.</p>
 <p>S 55% 이상 · A 52% 이상 · B 48% 이상 · C 45% 이상 · D 45% 미만. 미결은 0.5승으로 계산합니다. 구간이 겹치는 덱은 순위 차이를 신중히 해석하세요.</p>
+<p>덱은 채널 클래스와 카드별 한정 조건을 통과한 카드만 사용합니다. 메인 50장 · 카드 번호당 최대 4장 · IRIS ONE 합계 최대 1장으로 검증했습니다.</p>
 <p>전체 조합의 전역 최적성은 확인하지 못했습니다. 채널별 합법 카드 풀에서 후보를 탐색했습니다.</p></div>
 <p><a href="output/all-channel-optimization/matchups.csv" download>상대별 점수 CSV</a> · <a href="output/all-channel-optimization/tier-list.csv" download>티어 CSV</a> · <a href="docs/all-cards-ko.md" download>전체 카드 한국어 목록</a></p>
 <nav class="filters" aria-label="티어 필터">${['전체','S','A','B','C','D'].map((t,i)=>`<button data-filter="${t}" aria-pressed="${i===0}">${t}</button>`).join('')}</nav>

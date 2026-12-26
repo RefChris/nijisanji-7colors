@@ -166,12 +166,12 @@ test('스타트는 누운 유닛을 활성화하고 손패를 정확히 5장까�
   assert.equal(el('phaseLabel').textContent,'액션 페이즈');assert.equal(el('deckCount').textContent,count);
 });
 
-test('각 페이즈 스킵은 순서를 보존하며 세트하지 않고도 다음 턴으로 진행한다',()=>{
+test('세트 없이 다음 턴으로 가도 손패 5장 이상이면 스타트 드로우 1장을 받는다',()=>{
   const {el}=setup();el('role').value='second';el('role').onchange();
   for(const label of ['액션 페이즈','세트 페이즈','엔드 페이즈','메인 페이즈']){
     el('skip').onclick();assert.equal(el('phaseLabel').textContent,label);
   }
-  assert.equal(el('set').querySelector('img'),null);assert.equal(el('hand').children.length,7);
+  assert.equal(el('set').querySelector('img'),null);assert.equal(el('hand').children.length,8);
 });
 
 test('메인 이벤트는 비용 지불 후 로그로 이동하고 스테이지는 전용 칸에 놓인다',()=>{

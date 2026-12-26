@@ -4,8 +4,11 @@ const rules=require('../rules.js');
 test('선후공 초기 손패가 다르다',()=>{
   assert.equal(rules.initialHand('first'),5);assert.equal(rules.initialHand('second'),7);
 });
-test('스타트 드로우는 5장 미만이면 보충, 정확히 5장이면 1장, 초과면 유지한다',()=>{
-  for(const [hand,draw] of [[0,5],[1,4],[4,1],[5,1],[6,0],[7,0]])assert.equal(rules.startDraw(hand),draw);
+test('스타트 드로우는 5장 미만이면 보충하고 5장 이상이면 1장 뽑는다',()=>{
+  for(const [hand,draw] of [[0,5],[1,4],[4,1],[5,1],[6,1],[7,1]])assert.equal(rules.startDraw(hand),draw);
+});
+test('덱 구성 제한은 공식 종합 룰북 1.00을 따른다',()=>{
+  assert.deepEqual({...rules.deck},{mainCount:50,maxCopies:4,maxIrisOne:1});
 });
 test('선공 첫 턴만 액션을 건너뛴다',()=>{
   const sequence=(turn,role)=>{let phase=turn===1?1:0;const phases=[phase];while(phase<4){phase=rules.nextPhase(phase,turn,role);phases.push(phase)}return phases};

@@ -15,8 +15,9 @@ test('builder: IRIS ONE card marks match BP01-123–126 and the deck wide one-ca
  assert.ok(iris.every(c=>c.effectOriginal.includes('IRIS ONE')&&c.effect.includes('덱 전체 1장 제한')));
  const channel=r.info[1121],compatible=iris.filter(c=>c.class.split(' ').some(x=>channel.class.split(' ').includes(x)));
  assert.ok(compatible.length>=2);
- const base=r.decks.getDeck('meta-1121'),single=base.entries.map(e=>({...e}));
- single.find(e=>e.count>1).count--;single.push({id:compatible[0].id,count:1});
+ const base=r.decks.getDeck('meta-1121'),single=base.entries.filter(e=>!r.info[e.id].irisOne).map(e=>({...e}));
+ while(single.reduce((n,e)=>n+e.count,0)>49)single.find(e=>e.count>1).count--;
+ single.push({id:compatible[0].id,count:1});
  assert.equal(r.core.validate({channel:1121,entries:single},r.info).valid,true);
  const duplicate=single.map(e=>({...e}));duplicate.find(e=>e.id===compatible[0].id).count=2;duplicate.find(e=>e.id!==compatible[0].id&&e.count>1).count--;
  assert.ok(r.core.validate({channel:1121,entries:duplicate},r.info).errors.some(x=>x.includes('IRIS ONE')));

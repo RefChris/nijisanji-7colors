@@ -1,6 +1,7 @@
 function createLobbyFlow({match,random=Math.random,onChange=()=>{}}){
-  const optimized=typeof GameDeck!=='undefined'&&GameDeck.getDeck('meta-1002');
-  let mode='ai',stage='ready',dice=null,firstOwner=null,decks={player:optimized?'meta-1002':'mito',opponent:optimized?'meta-101':'kuzuha'};
+  const defaults=typeof GameDeck!=='undefined'&&GameDeck.getDeck('winner-mito-20261227')?{player:'winner-mito-20261227',opponent:'winner-sasaki-20261226'}:{player:'mito',opponent:'kuzuha'};
+  const requested=typeof location==='undefined'?'':new URLSearchParams(location.search).get('deck');if(typeof GameDeck!=='undefined'&&GameDeck.getDeck(requested))defaults.player=requested;
+  let mode='ai',stage='ready',dice=null,firstOwner=null,decks={...defaults};
   const state=()=>({mode,stage,dice:dice?{...dice}:null,firstOwner,decks:{...decks}});
   function open(){stage='ready';dice=null;firstOwner=null;match.enterLobby();onChange(state())}
   function setMode(value){if(stage==='match'||!['ai','local'].includes(value))return false;mode=value;stage='ready';dice=null;firstOwner=null;onChange(state());return true}
@@ -17,7 +18,7 @@ function createLobbyFlow({match,random=Math.random,onChange=()=>{}}){
 
 function createGameLobby({match}){
   const allDecks=document.querySelector('#lobby-all-decks');
-  function fillChoices(decks={player:'meta-1002',opponent:'meta-101'}){
+  function fillChoices(decks=defaults){
     for(const owner of ['player','opponent'])NijiDeckOptions.fill(document.querySelector('#lobby-deck-'+owner),GameDeck,{all:allDecks.checked,selected:decks[owner]});
   }
   fillChoices();allDecks.onchange=()=>fillChoices(flow.state().decks);
@@ -72,3 +73,4 @@ function createGameLobby({match}){
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={createLobbyFlow};
+

@@ -61,15 +61,18 @@ function createActionGame(document,cardInfo,effects=null){
   function openBattle(enemyId,target,committed=false){
     if(!ready(committed)||!validUnit(enemyId,target,false)||!target.classList.contains('rested')){cancel(true);return}
       const owner=selected.owner,unit=selected.card,a=power(unit),d=power(target);
-      const loseAttacker=a<d,loseDefender=a>=d;
-      const message=`배틀 자동 판정 · ${info(unit).name} ${a.toLocaleString()} : ${info(target).name} ${d.toLocaleString()} · ${loseDefender?'방어 유닛':'공격 유닛'} → 트래시${a===d?' (동률 · 방어자 퇴장)':''}`;
+      const loseAttacker=a<=d,loseDefender=a>=d;
+      const result=a===d?'양쪽 유닛':loseDefender?'방어 유닛':'공격 유닛';
+      const message=`배틀 자동 판정 · ${info(unit).name} ${a.toLocaleString()} : ${info(target).name} ${d.toLocaleString()} · ${result} → 트래시${a===d?' (동률)':''}`;
       unit.classList.add('rested');closeDialog();clearSelection();
-      const finish=prevented=>{const transaction=()=>{
-        if(!prevented){if(loseAttacker)toLog(owner,unit,owner,target);if(loseDefender)toLog(enemyId,target,owner,unit)}
-        boards.get(owner).update();boards.get(enemyId).update();boards.get(owner).tell(message+(prevented?' · 대체 효과로 퇴장 방지':''));boards.get(enemyId).tell(message,false);
+      const losers=[...(loseAttacker?[{owner,card:unit,winner:target}]:[]),...(loseDefender?[{owner:enemyId,card:target,winner:unit}]:[])],prevented=new Set();
+      const finish=()=>{const transaction=()=>{
+        for(const loss of losers)if(!prevented.has(loss.card))toLog(loss.owner,loss.card,owner,loss.winner);
+        boards.get(owner).update();boards.get(enemyId).update();boards.get(owner).tell(message+(prevented.size?' · 대체 효과로 퇴장 방지':''));boards.get(enemyId).tell(message,false);
         if(loseDefender&&!loseAttacker)effects?.wonBattle(owner,unit,owner);if(loseAttacker&&!loseDefender)effects?.wonBattle(enemyId,target,owner);effects?.battleEnded?.(owner,unit,owner);effects?.battleEnded?.(enemyId,target,owner);effects?.clearBattle?.();};if(effects?.batch)effects.batch(transaction);else transaction();
       };
-      if(effects?.battleDefeat)effects.battleDefeat(loseAttacker?owner:enemyId,loseAttacker?unit:target,loseAttacker?target:unit,owner,finish);else finish(false);
+      const resolveDefeat=index=>{if(index>=losers.length){finish();return}const loss=losers[index];if(effects?.battleDefeat)effects.battleDefeat(loss.owner,loss.card,loss.winner,owner,wasPrevented=>{if(wasPrevented)prevented.add(loss.card);resolveDefeat(index+1)});else resolveDefeat(index+1)};
+      resolveDefeat(0);
   }
   function offerResponses(kind,enemyId,target,proceed){
     const options=effects?.reactions(enemyId,kind,target)||[];if(!options.length){proceed();return}
@@ -98,3 +101,4 @@ function createActionGame(document,cardInfo,effects=null){
   document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&!effects?.blocked())cancel()});document.addEventListener?.('scroll',positionBar,true);if(typeof window!=='undefined')window.addEventListener('resize',positionBar);
   return {register:(owner,b)=>boards.set(owner,b),selectUnit,beginColorCall,resolveColor,cancel,specialColorCall,setCancelPolicy:fn=>{canCancel=fn},getContext:()=>attackContext,getDecision:()=>pending,blocked:()=>!!pending||!!effects?.blocked()};
 }
+

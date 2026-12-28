@@ -365,11 +365,12 @@ test('배틀은 상대 레스트 유닛만 선택하며 낮은 파워 유닛을 
   assert.equal(attacker.classList.contains('rested'),true);assert.equal(defender.classList.contains('rested'),false);
 });
 
-test('배틀은 최종 파워를 자동 비교하고 동률은 방어자만 로그로 보낸다',()=>{
+test('배틀은 최종 파워를 자동 비교하고 동률은 공격자와 방어자를 모두 로그로 보낸다',()=>{
   const {engine,unit,ui,zone}=actionDuel();const attacker=unit('player',3),defender=unit('opponent',11,true);
   engine.selectUnit('player',attacker);engine.selectUnit('opponent',defender);
   assert.equal(ui('confirmBattle'),null);assert.equal(ui('attackPower'),null);
   assert.equal(ui('tieDecision'),null);
-  assert.equal(attacker.parentElement,zone('player','field').querySelector('.field-cards'));assert.equal(defender.parentElement,zone('opponent','log'));
+  assert.equal(attacker.parentElement,zone('player','log'));assert.equal(defender.parentElement,zone('opponent','log'));
 });
+
 

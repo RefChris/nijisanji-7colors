@@ -1,6 +1,6 @@
 (()=>{
   const root=document.querySelector('#winner-list'),status=document.querySelector('#winner-status');
-  const winners=['winner-sasaki-20261226','winner-mito-20261227'];
+  const winners=['winner-sasaki-20261226','winner-mito-20261227','winner-ishigami-20261226','winner-rize-20261227'];
   const escape=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const cardName=id=>CardInfo[id]?.name||GameDeck.cardCode(id);
   for(const key of winners){

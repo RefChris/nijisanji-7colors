@@ -124,7 +124,7 @@
       const color=call(s,unit);
       if(color.target&&(color.probability||unit.colors.length===0)){const reveal=unit.colors.length===0?1:0;const gain=intercept??color.probability*urgency+reveal-reserve-.6;if(gain>best.score)best={kind:'call',unit:unit.token,target:color.target,score:gain}}
       for(const target of s.enemyUnits.filter(c=>unit.canAttack!==false&&c.rested&&c.power<=unit.power)){
-        let gain=2+value(target,s)*.7+([7,111,211,308].includes(unit.id)?call(s,unit).probability*urgency:0)+(unit.id===209&&unit.enteredTurn===s.turn?urgency:0)+(unit.id===9&&unit.enteredTurn===s.turn&&s.hand.length?2:0)-reserve;
+        let gain=2+value(target,s)*.7-(target.power===unit.power?value(unit,s)*.9:0)+([7,111,211,308].includes(unit.id)?call(s,unit).probability*urgency:0)+(unit.id===209&&unit.enteredTurn===s.turn?urgency:0)+(unit.id===9&&unit.enteredTurn===s.turn&&s.hand.length?2:0)-reserve;
         if(k)gain*=tuning.battleScale;
         if(blockers.length)gain=intercept;
         if(gain>best.score)best={kind:'battle',unit:unit.token,target:target.token,score:gain};
@@ -136,7 +136,7 @@
     let best=null,bestScore=0;
     for(const option of d.options){
       const c=option.card;
-      const danger=d.action==='color'?d.probability*(9+s.ownCaptured.length*2):d.target&&d.unit.power>=d.target.power?value(d.target,s):0;
+      const danger=d.action==='color'?d.probability*(9+s.ownCaptured.length*2):d.target&&d.unit.power>d.target.power?value(d.target,s):0;
       const trade=option.kind==='block'?(c.power>d.unit.power?value(d.unit,s):-value(c,s)): -value(c,s);
       const protection=option.kind==='protect'&&d.target?value(d.target,s):0;
       const gain=danger+trade+protection-.5;
@@ -171,3 +171,4 @@
   const api=createStrategy({"callBoost":-1,"battleScale":1.5,"coverage":1,"logValue":0.5,"reviveValue":-1,"stageValue":1,"fieldCost":-1,"debuffCare":4,"spValue":-1,"cycle":true});api.create=createStrategy;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NijiAI=api;
 })(globalThis);
+

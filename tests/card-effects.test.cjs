@@ -12,9 +12,9 @@ test('효과 대상 선택과 주문 순서는 최소화·복원 후에도 보�
  ui('effect-dialogMinimize').onclick();assert.equal(effects.blocked(),true);ui('effect-dialogRestore').onclick();assert.equal(ui('confirmEffect').disabled,false);ui('confirmEffect').onclick();assert.equal(effects.power(target),8000);
  effects.reset('player');effects.played('player',source);ui('effect-dialogMinimize').onclick();effects.reset('player');assert.equal(ui('effect-dialogRestore').parentElement.hidden,true);ui('effect-dialogRestore').onclick();assert.equal(effects.blocked(),false);
 });
-test('자동 파워 비교는 카드 효과 보정을 적용하고 동률에서 방어자만 퇴장시킨다',()=>{
+test('자동 파워 비교는 카드 효과 보정을 적용하고 동률에서 양쪽 유닛을 퇴장시킨다',()=>{
  const {effects,actions,boards,place,choose,ui}=game(),attacker=place('player',2),source=place('player',4),defender=place('opponent',8,'field',true);boards.player.phaseNumber=2;effects.played('player',source);choose([attacker]);assert.equal(effects.power(attacker),6000);
- actions.selectUnit('player',attacker);actions.selectUnit('opponent',defender);assert.equal(attacker.parentElement,boards.player.field);assert.equal(defender.parentElement,boards.opponent.log);assert.equal(actions.getDecision(),null);assert.equal(ui('confirmBattle'),undefined);
+ actions.selectUnit('player',attacker);actions.selectUnit('opponent',defender);assert.equal(attacker.parentElement,boards.player.log);assert.equal(defender.parentElement,boards.opponent.log);assert.equal(actions.getDecision(),null);assert.equal(ui('confirmBattle'),undefined);
 });
 
 test('기동 메인 채널은 턴당 1회이며 다음 턴에 다시 사용할 수 있다',()=>{
@@ -68,10 +68,10 @@ test('필드 교체를 마친 뒤 등장 시 효과의 대상을 선택한다',(
   choose([old[1]]);assert.equal(effects.power(old[1]),8000);
 });
 
-test('동률 방어자 퇴장 뒤 상대 턴 배틀 퇴장 효과를 처리한다',()=>{
+test('동률로 양쪽 유닛이 퇴장한 뒤 상대 턴 배틀 퇴장 효과를 처리한다',()=>{
   const {actions,effects,boards,place,ui,choose}=game(),attacker=place('player',3),defender=place('opponent',11,'field',true),revive=place('opponent',10,'log');boards.player.phaseNumber=2;
   actions.selectUnit('player',attacker);actions.selectUnit('opponent',defender);
-  assert.equal(attacker.parentElement,boards.player.field);assert.equal(defender.parentElement,boards.opponent.log);assert.ok(effects.getChoice());
+  assert.equal(attacker.parentElement,boards.player.log);assert.equal(defender.parentElement,boards.opponent.log);assert.ok(effects.getChoice());
   choose([revive]);assert.equal(revive.parentElement,boards.opponent.field);
 });
 
@@ -165,3 +165,4 @@ test('무색 라이버의 컬러 콜에도 블로커가 개입할 수 있다',()
 });
 
 test('무색 유닛도 카드 효과의 컬러 콜 금지를 무시할 수 없다',()=>{const {actions,effects,boards,place,card,choose,ui}=game(),unit=place('player',106);boards.player.phaseNumber=2;boards.opponent.channel=card('opponent',101);effects.channelTrigger('opponent','R',true,'player');choose([unit]);actions.selectUnit('player',unit);assert.equal(ui('colorCall').disabled,true);actions.beginColorCall();assert.equal(actions.getDecision(),null)});
+

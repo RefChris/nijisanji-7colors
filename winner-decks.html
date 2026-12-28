@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><script src="theme-mode.js?v=2"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="output/card-back.svg" type="image/svg+xml">
+  <title>7colors · 우승 덱리스트</title>
+  <link rel="stylesheet" href="theme.css?v=palette-1"><link rel="stylesheet" href="dark.css?v=1"><link rel="stylesheet" href="winner-decks.css?v=1">
+</head>
+<body>
+  <header class="winners-header"><a class="winners-brand" href="./">7<span>colors</span></a><nav><a href="cards.html#builder">덱 구성</a><a href="cards.html">카드 목록</a><a href="./">대전 홈</a></nav></header>
+  <main class="winners-main">
+    <div class="winners-intro"><span class="winners-kicker">TOURNAMENT DECK ARCHIVE</span><h1>우승 덱리스트 찾아보기</h1><p>X에 공개된 대회 결과와 공개 덱리스트를 바탕으로 등록한 우승 덱입니다. 덱을 골라 AI 대전에서 바로 사용할 수 있습니다.</p></div>
+    <p id="winner-status" class="winner-status" role="status" aria-live="polite"></p>
+    <section id="winner-list" class="winner-list" aria-label="대회 우승 덱"></section>
+    <p class="winners-note">대회 정보와 덱 구성은 커뮤니티 공개 자료를 기준으로 정리했습니다. 대회별 원문과 결과 포스트에서 확인하세요.</p>
+  </main>
+  <script src="sasaki-cards.js"></script><script src="mito-cards.js"></script><script src="bp01-cards.js"></script><script src="kagami-cards.js"></script>
+  <script src="debiru-deck.js"></script><script src="deck-list.js"></script><script src="official-card-overrides.js"></script><script src="card-info.js"></script><script src="deck-builder-core.js"></script>
+  <script src="winner-decks.js?v=1"></script>
+</body>
+</html>
+

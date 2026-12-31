@@ -18,10 +18,6 @@ function createLobbyFlow({match,random=Math.random,onChange=()=>{}}){
 
 function createGameLobby({match}){
   const allDecks=document.querySelector('#lobby-all-decks');
-  function fillChoices(decks=defaults){
-    for(const owner of ['player','opponent'])NijiDeckOptions.fill(document.querySelector('#lobby-deck-'+owner),GameDeck,{all:allDecks.checked,selected:decks[owner]});
-  }
-  fillChoices();allDecks.onchange=()=>fillChoices(flow.state().decks);
   const root=document.querySelector('#lobby'),rollButton=document.querySelector('#lobby-roll'),startButton=document.querySelector('#lobby-start');
   let rolling=false,timer=null,epoch=0;
   const pips={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -48,6 +44,10 @@ function createGameLobby({match}){
     document.querySelector('#lobby-roll-hint').textContent=s.stage==='result'?'결과가 확정되었습니다. 대전을 시작하세요.':'높은 숫자가 선공 · 같은 숫자면 다시 굴립니다.';
   }
   const flow=createLobbyFlow({match,onChange:render});
+  function fillChoices(decks=flow.state().decks){
+    for(const owner of ['player','opponent'])NijiDeckOptions.fill(document.querySelector('#lobby-deck-'+owner),GameDeck,{all:allDecks.checked,selected:decks[owner]});
+  }
+  fillChoices();allDecks.onchange=()=>fillChoices(flow.state().decks);
   const catalog=document.querySelector('#deck-catalog'),detail=document.querySelector('#deck-card-detail');
   document.querySelector('#lobby-card-list').onclick=()=>{
     const deck=GameDeck.getDeck(flow.state().decks.player),grid=document.querySelector('#deck-catalog-cards');

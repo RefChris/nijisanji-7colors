@@ -2,6 +2,8 @@ name: Publish game
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '15 18 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +20,9 @@ jobs:
       - uses: actions/checkout@v6
       - name: Verify multiplayer rules and rooms
         run: node --test tests/ai.test.cjs tests/bp01-effects.test.cjs tests/bp01-integration.test.cjs tests/bp01-builder.test.cjs tests/rules.test.cjs tests/online-engine.test.cjs tests/online-room.test.cjs tests/public-lobby.test.cjs
+      - name: Refresh tournament deck API
+        continue-on-error: true
+        run: node scripts/sync-tournament-decks.cjs
       - name: Build public game files
         run: node scripts/build-pages.cjs
       - uses: actions/configure-pages@v5

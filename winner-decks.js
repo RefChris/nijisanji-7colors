@@ -27,7 +27,7 @@
       if(!validation.valid)status.textContent=deck.name+': 덱 제약 확인 필요 · '+validation.errors.join(' ');
     }
     if(!root.children.length)status.textContent='등록된 우승 덱을 불러오지 못했습니다.';
-    else if(fromApi.length)status.textContent='저장된 우승 덱 '+root.children.length+'개 · API 자동 갱신 '+(fromApi.length)+'개';
+    else if(fromApi.length)status.textContent='우승 덱 '+root.children.length+'개 표시 · API 레코드 '+fromApi.length+'개';
   }
   load().catch(()=>{status.textContent='우승 덱 API를 불러오지 못했습니다.'});
 })();

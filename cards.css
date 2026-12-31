@@ -13,6 +13,7 @@ nav,.header-links,.deck-tools,.save-actions{display:flex;align-items:center;gap:
 body[data-view=builder] .workspace{grid-template-columns:clamp(255px,22vw,340px) minmax(0,1fr)}
 .deck-panel{min-width:0;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:18px 16px;scrollbar-color:#c6baa4 transparent}
 .panel-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}.eyebrow{font-size:10px;font-weight:750;letter-spacing:1.5px;color:var(--accent)}
+.deck-code-import{margin:10px 0 14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.deck-code-import label{display:block;margin:0 0 6px;font-size:12px;font-weight:750;color:var(--accent)}.deck-code-import>div{display:flex;gap:6px}.deck-code-import input{min-width:0;font-size:11px}.deck-code-import button{white-space:nowrap;font-size:11px}
 h1,h2,h3,p{margin:0}h1{font-size:25px;line-height:1.25;letter-spacing:-1px}.panel-heading h1{font-size:23px}.deck-panel label{display:grid;gap:5px;font-size:12px;font-weight:650;color:var(--muted);margin-top:10px}
 .check{display:flex!important;align-items:center;gap:7px!important;font-size:12px!important;font-weight:500!important;color:var(--muted)}.check input{width:auto;accent-color:var(--accent)}
 .deck-tools{margin:10px 0}.deck-tools button{flex:1;padding:5px 8px;font-size:12px}.channel-preview{margin:10px 0 15px}

@@ -20,6 +20,7 @@
       <label>추천 · 저장 덱 불러오기<select id="load-deck"></select></label>
       <label class="check"><input id="show-all-decks" type="checkbox"> 다른 덱도 표시</label>
       <div class="deck-tools"><button id="new-deck">새 덱</button><button id="copy-deck">복사</button><button id="delete-deck">삭제</button></div>
+      <div class="deck-code-import"><label for="deck-code-input">공유 덱 코드</label><div><input id="deck-code-input" type="text" autocomplete="off" placeholder="N7D1. 코드 붙여넣기"><button type="button" id="load-deck-code">코드 불러오기</button></div></div>
       <label>덱 이름<input id="deck-name" maxlength="50" value="나의 덱"></label>
       <label>채널<select id="channel"></select></label>
       <div id="channel-preview" class="channel-preview"></div>
@@ -54,7 +55,6 @@
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <script src="kagami-cards.js"></script><script src="sasaki-cards.js"></script><script src="mito-cards.js"></script><script src="bp01-cards.js"></script>
   <script src="debiru-deck.js"></script><script src="deck-list.js"></script><script src="deck-recommendations.js"></script>
-  <script src="official-card-overrides.js"></script><script src="card-info.js"></script><script src="deck-builder-core.js?v=rules-1.00"></script><script src="custom-decks.js"></script><script src="cards.js?v=rules-1.00"></script>
+  <script src="official-card-overrides.js"></script><script src="card-info.js"></script><script src="deck-builder-core.js?v=rules-1.00"></script><script src="deck-code.js?v=1"></script><script src="custom-decks.js"></script><script src="cards.js?v=rules-1.00"></script>
 </body>
 </html>
-

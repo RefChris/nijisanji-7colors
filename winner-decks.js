@@ -1,5 +1,5 @@
 (()=>{
-  const root=document.querySelector('#winner-list'),status=document.querySelector('#winner-status');
+  const root=document.querySelector('#winner-list'),status=document.querySelector('#winner-status'),leaderFilter=document.querySelector('#winner-leader-filter');
   const winnerKeys=['winner-sasaki-20261226','winner-mito-20261227','winner-ishigami-20261226','winner-rize-20261227','winner-mito-20261227-cardbox','winner-rize-20261226-amagasaki'];
   const escape=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const cardName=id=>CardInfo[id]?.name||GameDeck.cardCode(id);
@@ -9,8 +9,14 @@
     const builtIn=winnerKeys.map(key=>GameDeck.getDeck(key)).filter(Boolean);
     let fromApi=[];
     try{const response=await fetch('api/winner-decks.json',{cache:'no-store'});if(response.ok){const payload=await response.json();fromApi=Array.isArray(payload.decks)?payload.decks:[]}}catch{}
-    const seen=new Set(),decks=[...builtIn,...fromApi].filter(deck=>{if(!deck||!Array.isArray(deck.entries))return false;const id=signature(deck);if(seen.has(id))return false;seen.add(id);return true});
+    const seen=new Set(),decks=[...builtIn,...fromApi].filter(deck=>{if(!deck||!Array.isArray(deck.entries))return false;const id=signature(deck);if(seen.has(id))return false;seen.add(id);return true}).map((deck,index)=>({deck,index})).sort((a,b)=>{
+      const dateA=Date.parse(a.deck.date)||0,dateB=Date.parse(b.deck.date)||0;
+      return dateB-dateA||a.index-b.index;
+    }).map(item=>item.deck);
+    const leaders=new Map();
     for(const deck of decks){
+      const leaderId=Number(deck.channel);
+      leaders.set(leaderId,cardName(leaderId));
       const validation=DeckBuilderCore.validate(deck,CardInfo);
       const cardRows=deck.entries.map(entry=>'<div class="winner-entry"><img src="'+GameDeck.imagePath(entry.id)+'" alt=""><span>'+escape(cardName(entry.id))+'<small>'+GameDeck.cardCode(entry.id)+'</small></span><b class="winner-count">×'+entry.count+'</b></div>').join('');
       const code=DeckCode.encode(deck),builderHref='cards.html?deckcode='+encodeURIComponent(code)+'#builder';
@@ -26,8 +32,17 @@
       root.append(card);
       if(!validation.valid)status.textContent=deck.name+': 덱 제약 확인 필요 · '+validation.errors.join(' ');
     }
+    [...leaders.entries()].sort((a,b)=>a[1].localeCompare(b[1],'ko')).forEach(([id,name])=>{const option=document.createElement('option');option.value=String(id);option.textContent=name;leaderFilter.append(option)});
+    const updateFilter=()=>{
+      const selected=leaderFilter.value;let visible=0;
+      [...root.children].forEach(card=>{const matches=!selected||card.dataset.leader===selected;card.hidden=!matches;if(matches)visible++});
+      status.textContent=selected?`${leaders.get(Number(selected))} 덱 ${visible}개 표시`:(fromApi.length?`우승 덱 ${visible}개 표시 · API 레코드 ${fromApi.length}개`:`우승 덱 ${visible}개 표시`);
+    };
+    [...root.children].forEach((card,index)=>{card.dataset.leader=String(Number(decks[index].channel))});
+    leaderFilter.addEventListener('change',updateFilter);
     if(!root.children.length)status.textContent='등록된 우승 덱을 불러오지 못했습니다.';
-    else if(fromApi.length)status.textContent='우승 덱 '+root.children.length+'개 표시 · API 레코드 '+fromApi.length+'개';
+    else updateFilter();
   }
   load().catch(()=>{status.textContent='우승 덱 API를 불러오지 못했습니다.'});
 })();
+

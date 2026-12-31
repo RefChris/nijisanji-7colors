@@ -17,6 +17,7 @@
     for(const deck of decks){
       const leaderId=Number(deck.channel);
       leaders.set(leaderId,cardName(leaderId));
+      const title=/^전승\s*·/.test(String(deck.name||''))?'전승 · '+cardName(leaderId):deck.name;
       const validation=DeckBuilderCore.validate(deck,CardInfo);
       const cardRows=deck.entries.map(entry=>'<div class="winner-entry"><img src="'+GameDeck.imagePath(entry.id)+'" alt=""><span>'+escape(cardName(entry.id))+'<small>'+GameDeck.cardCode(entry.id)+'</small></span><b class="winner-count">×'+entry.count+'</b></div>').join('');
       const code=DeckCode.encode(deck),builderHref='cards.html?deckcode='+encodeURIComponent(code)+'#builder';
@@ -25,7 +26,7 @@
       const externalUrl=deck.xUrl||deck.sourceUrl;
       const externalLabel=deck.xUrl?'X 결과 포스트 ↗':'출처 페이지 ↗';
       const card=document.createElement('article');card.className='winner-card';
-      card.innerHTML='<div class="winner-top"><img src="'+GameDeck.imagePath(deck.channel)+'" alt=""><div class="winner-heading"><h2>'+escape(deck.name)+'</h2><p>'+escape(deck.date||'')+' · '+escape(deck.event||'')+' · '+escape(deck.player||'')+'</p><div class="winner-actions">'+primary+(externalUrl?'<a href="'+escape(externalUrl)+'" target="_blank" rel="noopener">'+externalLabel+'</a>':'')+'<button type="button" class="copy-deck-list">덱 구성으로 복사</button><button type="button" class="copy-deck-code">덱 코드 복사</button></div></div><strong class="winner-record">'+escape(deck.record||'')+'</strong></div><details class="winner-deck"><summary><span class="deck-toggle-label">덱리스트 보기</span><span class="deck-toggle-count">'+deck.entries.reduce((sum,entry)=>sum+entry.count,0)+'장</span></summary><div class="winner-cards">'+cardRows+'<p class="winner-source"><a href="'+escape(deck.sourceUrl||'')+'" target="_blank" rel="noopener">덱리 원문 ↗</a></p></div></details>';
+      card.innerHTML='<div class="winner-top"><img src="'+GameDeck.imagePath(deck.channel)+'" alt=""><div class="winner-heading"><h2>'+escape(title)+'</h2><p>'+escape(deck.date||'')+' · '+escape(deck.event||'')+' · '+escape(deck.player||'')+'</p><div class="winner-actions">'+primary+(externalUrl?'<a href="'+escape(externalUrl)+'" target="_blank" rel="noopener">'+externalLabel+'</a>':'')+'<button type="button" class="copy-deck-list">덱 구성으로 복사</button><button type="button" class="copy-deck-code">덱 코드 복사</button></div></div><strong class="winner-record">'+escape(deck.record||'')+'</strong></div><details class="winner-deck"><summary><span class="deck-toggle-label">덱리스트 보기</span><span class="deck-toggle-count">'+deck.entries.reduce((sum,entry)=>sum+entry.count,0)+'장</span></summary><div class="winner-cards">'+cardRows+'<p class="winner-source"><a href="'+escape(deck.sourceUrl||'')+'" target="_blank" rel="noopener">덱리 원문 ↗</a></p></div></details>';
       card.querySelector('.copy-deck-list').addEventListener('click',()=>{location.href=builderHref});
       card.querySelector('.copy-deck-code').addEventListener('click',event=>copy(code,event.currentTarget,'덱 코드'));
       const details=card.querySelector('.winner-deck');details.addEventListener('toggle',()=>{details.querySelector('.deck-toggle-label').textContent=details.open?'덱리스트 접기':'덱리스트 보기'});

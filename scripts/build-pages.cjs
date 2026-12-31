@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path');
 require('./render-matching-page.cjs');
 const root=path.resolve(__dirname,'..'),dest=path.join(root,'dist');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const files=new Set(['dark.css','theme-mode.js','docs/card-effects-verification-ko.md','docs/debiru-optimization-ko.md','docs/bp01-and-deck-builder-ko.md','docs/official-rulebook-audit-ko.md','index.html','cards.html','cards.css','cards.js','lobby.html','output/card-back.svg','vendor/peerjs-LICENSE.txt','docs/all-cards-ko.md','winner-decks.html','winner-decks.css','winner-decks.js','profile-decks.html','profile-decks.css','profile-decks.js']);
+const files=new Set(['dark.css','theme-mode.js','docs/card-effects-verification-ko.md','docs/debiru-optimization-ko.md','docs/bp01-and-deck-builder-ko.md','docs/official-rulebook-audit-ko.md','index.html','cards.html','cards.css','cards.js','lobby.html','output/card-back.svg','vendor/peerjs-LICENSE.txt','docs/all-cards-ko.md','winner-decks.html','winner-decks.css','winner-decks.js','profile-decks.html','profile-decks.css','profile-decks.js','deck-code.js']);
 
 for(const m of html.matchAll(/(?:src|href)="([^"?#]+)(?:\?[^"#]*)?"/g)){
   if(!m[1].startsWith('http')&&m[1]!== './')files.add(m[1]);
@@ -18,4 +18,3 @@ for(const rel of files){
 fs.writeFileSync(path.join(dest,'.nojekyll'),'');
 console.log(`Pages build: ${files.size+1} files`);
 module.exports={files:[...files]};
-

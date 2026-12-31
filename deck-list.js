@@ -24,8 +24,7 @@
  const custom=Object.create(null),decks=new Proxy(starters,{get:(t,k)=>custom[k]||t[k],ownKeys:t=>[...Reflect.ownKeys(t),...Object.keys(custom)],getOwnPropertyDescriptor:(t,k)=>k in custom?{value:custom[k],enumerable:true,configurable:true,writable:false}:Reflect.getOwnPropertyDescriptor(t,k)});
  const series=id=>id>=300?'04':id>=200?'03':id>=100?'01':'02';
  const cardCode=id=>id>=1000?`NJ-BP01-${String(id-1000).padStart(3,'0')}`:`NJ-SD${series(id)}-${String(id>=300?id-300:id>=200?id-200:id>=100?id-100:id).padStart(3,'0')}`;
- const imagePath=id=>id>=1000?`output/cards/NJ-BP01/${cardCode(id)}.jpg`:`output/cards/NJ-SD${series(id)}/${cardCode(id)}.png`;
+ const imagePath=id=>`https://www.takaratomy.co.jp/products/nijisanji-7colors/card-search/images/card/${cardCode(id)}.png`;
  const deck=Object.freeze({decks,cardCode,imagePath,getDeck:key=>typeof key==='string'&&(Object.hasOwn(starters,key)||Object.hasOwn(custom,key))?decks[key]:null,registerDeck:record=>{if(!/^custom-[a-z0-9-]{1,70}$/.test(record.key)||Object.hasOwn(starters,record.key))throw Error('잘못된 덱 이름입니다.');const normalized=DeckBuilderCore.normalize(record,CardInfo);custom[record.key]=Object.freeze({key:record.key,...normalized,custom:true});return custom[record.key]},removeDeck:key=>{delete custom[key]},entries,total:entries.reduce((n,e)=>n+e.count,0),optimization:Object.freeze({mainCount:50,maxCopies:4,simulationGames:144864}),createDeck:(key='kuzuha')=>(decks[key]||decks.kuzuha).entries.flatMap(e=>Array(e.count).fill(e.id))});
  if(typeof module!=='undefined'&&module.exports)module.exports=deck;else root.GameDeck=deck;
 })(globalThis);
-

@@ -131,9 +131,12 @@ async function main() {
   }
   if (!discovered.length) throw new Error('No complete 50-card decklists found from ' + links.size + ' event pages. Keeping the existing API file.');
   const previous = fs.existsSync(API_FILE) ? JSON.parse(fs.readFileSync(API_FILE, 'utf8')) : {decks: []};
-  const merged = new Map((Array.isArray(previous.decks) ? previous.decks : []).map(deck => [deck.key, deck]));
-  for (const deck of discovered) merged.set(deck.key, deck);
-  const decks = [...merged.values()].sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.key.localeCompare(b.key));
+  const unique = new Map();
+  for (const deck of [...(Array.isArray(previous.decks) ? previous.decks : []), ...discovered]) {
+    const signature = [deck.sourceUrl, deck.player, deck.channel, (deck.entries || []).map(entry => entry.id + 'x' + entry.count).sort().join(',')].join('|');
+    if (!unique.has(signature) || String(deck.key || '').startsWith('portal-')) unique.set(signature, deck);
+  }
+  const decks = [...unique.values()].sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.key.localeCompare(b.key));
   const output = {schemaVersion: 1, source: SOURCE, refreshedAt: new Date().toISOString(), eventPagesScanned: links.size, decksFound: discovered.length, decks};
   fs.mkdirSync(path.dirname(API_FILE), {recursive: true});
   fs.writeFileSync(API_FILE, JSON.stringify(output, null, 2) + '\n');

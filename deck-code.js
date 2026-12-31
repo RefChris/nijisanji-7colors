@@ -1,0 +1,6 @@
+(()=>{
+  const prefix='N7D1.';
+  const encode=deck=>{const bytes=new TextEncoder().encode(JSON.stringify({v:1,c:deck.channel,n:deck.name,e:deck.entries.filter(row=>row.count>0).map(row=>[row.id,row.count])}));let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return prefix+btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+  const decode=(code,cardInfo)=>{if(typeof code!=='string'||!code.startsWith(prefix))throw Error('덱 코드 형식이 올바르지 않습니다.');const body=code.slice(prefix.length).replace(/-/g,'+').replace(/_/g,'/'),padded=body+'='.repeat((4-body.length%4)%4);let binary;try{binary=atob(padded)}catch{throw Error('덱 코드가 손상되었습니다.')}const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));let data;try{data=JSON.parse(new TextDecoder().decode(bytes))}catch{throw Error('덱 코드를 읽을 수 없습니다.')}if(data.v!==1||!Number.isInteger(data.c)||!Array.isArray(data.e))throw Error('지원하지 않는 덱 코드입니다.');return DeckBuilderCore.normalize({name:typeof data.n==='string'?data.n:'공유 덱',channel:data.c,entries:data.e.map(row=>{if(!Array.isArray(row)||row.length!==2)throw Error('덱 코드의 카드 데이터가 올바르지 않습니다.');return{id:row[0],count:row[1]}})},cardInfo)};
+  globalThis.DeckCode=Object.freeze({encode,decode});
+})();
